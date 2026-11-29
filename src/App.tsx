@@ -75,6 +75,7 @@ export default function App() {
   const [rosaryOpen, setRosaryOpen] = useState(false);
   const [rosary, setRosary] = useState(() => loadRosaryProgress());
   const [quietMode, setQuietMode] = useState(false);
+  const [bellTriggerCount, setBellTriggerCount] = useState(0);
   const [mobileDrawer, setMobileDrawer] = useState<'sound' | 'hours' | 'circle' | null>(null);
 
   const [prayerBookOpen, setPrayerBookOpen] = useState(false);
@@ -84,9 +85,9 @@ export default function App() {
   const [circle, setCircle] = useState<PrayerCircle | null>(() => loadLocalCircle());
 
   const [audio, setAudio] = useState<AudioSettings>({
-    organVolume: 0.45,
-    rainVolume: 0.35,
-    bellVolume: 0.5,
+    organVolume: 0.15,
+    rainVolume: 0.3,
+    bellVolume: 0.75,
     muted: false,
   });
 
@@ -111,6 +112,7 @@ export default function App() {
     if (selectedSlot === null) return;
     const updated = saveCandle(selectedSlot, intentionText, true);
     setCandles(updated);
+    setBellTriggerCount((c) => c + 1);
     setIntentionText('');
     setSelectedSlot(null);
     setPose('idle');
@@ -119,6 +121,7 @@ export default function App() {
 
   const handleStartSession = (session: LiturgySession) => {
     setActiveSession(session);
+    setBellTriggerCount((c) => c + 1);
     setMood(session.recommendedMood);
     setMobileDrawer(null);
     setStatusHint(`${session.title}`);
@@ -264,7 +267,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Nút mở nhanh trên màn hình nhỏ (Mobile) */}
+            {/* NÃºt má»Ÿ nhanh trÃªn mÃ n hÃ¬nh nhá» (Mobile) */}
             <div className="flex lg:hidden flex-wrap gap-1.5">
               <button
                 type="button"
@@ -297,7 +300,7 @@ export default function App() {
 
             {mobileDrawer === 'sound' && (
               <div className="sm:hidden">
-                <AudioMixer settings={audio} onChange={setAudio} />
+                <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />
               </div>
             )}
             {mobileDrawer === 'hours' && (
@@ -323,7 +326,7 @@ export default function App() {
             )}
 
             <div className="hidden sm:block">
-              <AudioMixer settings={audio} onChange={setAudio} />
+              <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />
             </div>
 
             <div className="hidden lg:block">
@@ -451,7 +454,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-xs rounded-2xl bg-slate-900 border border-amber-400/25 p-4 text-white space-y-3 text-xs">
             <div className="text-amber-300 font-semibold">{t.activeCandleTitle}</div>
-            <p className="text-white/90 leading-relaxed">“{viewingCandle.intention}”</p>
+            <p className="text-white/90 leading-relaxed">â€œ{viewingCandle.intention}â€</p>
             <div className="flex justify-end">
               <button
                 type="button"
@@ -519,7 +522,7 @@ export default function App() {
           <p className="text-white/80 italic">{t.beadsQuote}</p>
           <div className="flex items-center justify-between">
             <span>
-              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> • {t.roundsLabel}:{' '}
+              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> â€¢ {t.roundsLabel}:{' '}
               <b>{rosary.rosariesCompleted}</b>
             </span>
             <button
