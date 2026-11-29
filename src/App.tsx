@@ -215,6 +215,7 @@ export default function App() {
 
       <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
         {!quietMode && (
+        <>
           <button
           type="button"
           onClick={() => setInfoOpen(true)}
@@ -229,6 +230,7 @@ export default function App() {
           >
             {t.resetView}
           </button>
+        </>
         )}
         <button
           type="button"
