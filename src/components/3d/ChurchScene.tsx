@@ -42,10 +42,10 @@ const MOOD_CONFIG: Record<
     windowAccent: '#fde68a',
     windowIntensity: 0.95,
     shaftColor: '#fff6db',
-    shaftOpacity: 0.08,
+    shaftOpacity: 0.065,
     vaultColor: '#dcd3c4',
     ribColor: '#c2b7a6',
-    sanctuaryGlow: 0.5,
+    sanctuaryGlow: 0.65,
   },
   sunset: {
     bgColor: '#38222a',
@@ -59,10 +59,10 @@ const MOOD_CONFIG: Record<
     windowAccent: '#fcd34d',
     windowIntensity: 1.25,
     shaftColor: '#ffb36b',
-    shaftOpacity: 0.11,
+    shaftOpacity: 0.095,
     vaultColor: '#c9b7a6',
     ribColor: '#ad9987',
-    sanctuaryGlow: 0.8,
+    sanctuaryGlow: 0.95,
   },
   night: {
     bgColor: '#162238',
@@ -79,7 +79,7 @@ const MOOD_CONFIG: Record<
     shaftOpacity: 0.065,
     vaultColor: '#a3998b',
     ribColor: '#877d70',
-    sanctuaryGlow: 1.35,
+    sanctuaryGlow: 1.55,
   },
 };
 

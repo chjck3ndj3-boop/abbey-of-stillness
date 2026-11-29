@@ -36,7 +36,7 @@ function FlameMesh({ active }: { active: boolean }) {
     <group position={[6.8, 0, -4.8]}>
       <mesh ref={flameRef}>
         <coneGeometry args={[0.035, 0.11, 8]} />
-        <meshStandardMaterial color="#ffd166" emissive="#ff9f1c" emissiveIntensity={2.2} />
+        <meshStandardMaterial color="#ffd166" emissive="#ff9f1c" emissiveIntensity={2.35} />
       </mesh>
     </group>
   );
@@ -45,7 +45,12 @@ function FlameMesh({ active }: { active: boolean }) {
 export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStandProps) {
   return (
     <group position={[6.8, 0, -4.8]}>
-      <pointLight position={[0, 1.35, 0]} color="#ffae42" intensity={0.75} distance={3.8} decay={2} />
+      <pointLight position={[0, 1.35, 0]} color="#ffae42" intensity={1.05} distance={4.8} decay={2} />
+            {/* Vien trang tri chan buc nen */}
+      <mesh position={[0, 0.04, 0]} receiveShadow>
+        <boxGeometry args={[1.65, 0.08, 1.15]} />
+        <meshStandardMaterial color="#3b2618" roughness={0.65} />
+      </mesh>
       <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.3, 0.9, 0.7]} />
         <meshStandardMaterial color="#4a3525" roughness={0.75} />
