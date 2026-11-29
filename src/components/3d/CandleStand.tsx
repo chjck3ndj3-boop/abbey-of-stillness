@@ -33,20 +33,43 @@ function FlameMesh({ active }: { active: boolean }) {
   if (!active) return null;
 
   return (
-    <group position={[6.8, 0, -4.8]}>
-      <mesh ref={flameRef}>
-        <coneGeometry args={[0.035, 0.11, 8]} />
-        <meshStandardMaterial color="#ffd166" emissive="#ff9f1c" emissiveIntensity={2.35} />
-      </mesh>
-    </group>
+    <mesh ref={flameRef} position={[0, 0.22, 0]}>
+      <coneGeometry args={[0.035, 0.11, 8]} />
+      <meshStandardMaterial color="#ffd166" emissive="#ff9f1c" emissiveIntensity={2.35} />
+    </mesh>
   );
 }
 
 export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStandProps) {
+  const handleStandClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    const usedSlots = new Set(candles.map((c) => c.slotIndex));
+    const freeIdx = SLOT_POSITIONS.findIndex((_, i) => !usedSlots.has(i));
+    if (freeIdx >= 0) {
+      onLightSlot(freeIdx);
+    } else if (candles.length > 0) {
+      onSelectCandle(candles[0]);
+    }
+  };
+
+  const handleOver = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    document.body.style.cursor = 'pointer';
+  };
+
+  const handleOut = () => {
+    document.body.style.cursor = 'auto';
+  };
+
   return (
-    <group position={[6.8, 0, -4.8]}>
+    <group
+      position={[6.8, 0, -4.8]}
+      onClick={handleStandClick}
+      onPointerOver={handleOver}
+      onPointerOut={handleOut}
+    >
       <pointLight position={[0, 1.35, 0]} color="#ffae42" intensity={1.05} distance={4.8} decay={2} />
-            {/* Vien trang tri chan buc nen */}
+      {/* Vien trang tri chan buc nen */}
       <mesh position={[0, 0.04, 0]} receiveShadow>
         <boxGeometry args={[1.65, 0.08, 1.15]} />
         <meshStandardMaterial color="#3b2618" roughness={0.65} />
