@@ -326,7 +326,9 @@ export default function App() {
           <ConfessionalBooth
             status={confessionalStatus}
             onEnterConfessional={() => {
-              setAvatarPos([5.7, 0, -4.8]);
+              setWalkTarget(null);
+              setPendingAction(null);
+              setAvatarPos([-5.35, 0, 3.8]);
               setPose('confessing');
               setConfessionalStatus('in_session');
               setConfessionalOpen(true);

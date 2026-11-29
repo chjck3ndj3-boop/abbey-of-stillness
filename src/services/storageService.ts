@@ -4,6 +4,14 @@ const CANDLES_KEY = 'aos_candles_v1';
 const ROSARY_KEY = 'aos_beads_v1';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
+function sanitizeCandleText(input?: string): string {
+  if (!input) return '';
+  if (/Ãƒ|Ã¢|â€¦|â€œ|â€|Â|Ã°/.test(input)) {
+    return 'Peace and quiet grace';
+  }
+  return input;
+}
+
 export function loadActiveCandles(): PrayerCandle[] {
   try {
     const raw = localStorage.getItem(CANDLES_KEY);
