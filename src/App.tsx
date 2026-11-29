@@ -217,6 +217,15 @@ export default function App() {
     setPendingAction(action);
     setWalkTarget(target);
     setPose('walking');
+    setStatusHint(
+      lang === 'vi'
+        ? action === 'candle'
+          ? 'Đang bước tới bục nến...'
+          : 'Đang bước tới buồng xám hối...'
+        : action === 'candle'
+          ? 'Walking to the candle stand...'
+          : 'Walking to the confessional...'
+    );
   };
 
   const handleArriveWalkTarget = () => {
