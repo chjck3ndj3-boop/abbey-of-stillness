@@ -160,7 +160,9 @@ export default function App() {
   };
 
   const handleSelectSeat = (seat: SeatTarget) => {
-    setAvatarPos([5.7, 0, -4.8]);
+    setWalkTarget(null);
+    setPendingAction(null);
+    setAvatarPos([seat.x, 0, seat.z]);
     setPose('sitting');
     setStatusHint(`Row ${seat.rowIndex + 1} (${seat.side === 'left' ? 'L' : 'R'})`);
   };
@@ -176,6 +178,7 @@ export default function App() {
   const walkIdleTimerRef = useRef<number | null>(null);
 
   const triggerWalkStep = (dx: number, dz: number) => {
+    if (walkTarget !== null || pendingAction !== null) { setWalkTarget(null); setPendingAction(null); }
     if (dx === 0 && dz === 0) return;
     setPose('walking');
     setAvatarPos(([x, y, z]) => {
@@ -195,6 +198,22 @@ export default function App() {
   const [pendingAction, setPendingAction] = useState<'candle' | 'confessional' | null>(null);
 
   const startWalkToAction = (action: 'candle' | 'confessional', target: [number, number, number]) => {
+    const dist = Math.hypot(target[0] - avatarPos[0], target[2] - avatarPos[2]);
+    if (dist <= 0.45) {
+      setWalkTarget(null);
+      setPendingAction(null);
+      if (action === 'candle') {
+        const firstFreeSlot = [0, 1, 2, 3, 4, 5].find((s) => !candles.some((c) => c.slotIndex === s)) ?? 0;
+        setPose('kneeling');
+        setSelectedSlot(firstFreeSlot);
+      } else {
+        setPose('confessing');
+        setConfessionalStatus('in_session');
+        setConfessionalOpen(true);
+        setStatusHint(t.hintConfessional);
+      }
+      return;
+    }
     setPendingAction(action);
     setWalkTarget(target);
     setPose('walking');
