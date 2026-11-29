@@ -129,6 +129,17 @@ export function PlayerAvatar({
       }
     }
 
+        if (rootRef.current) {
+      if (pose === 'kneeling') {
+        const desiredYaw = Math.atan2(6.2 - position[0], -5.5 - position[2]);
+        rootRef.current.rotation.y = desiredYaw;
+      } else if (pose === 'confessing') {
+        const desiredYaw = Math.atan2(-6.35 - position[0], 3.8 - position[2]);
+        rootRef.current.rotation.y = desiredYaw;
+      }
+    }
+    const faceTargetOnPose = true;
+    void faceTargetOnPose;
     let targetPelvisY = 0.78;
     let targetTorsoPitch = 0;
     let targetLegPitch = 0;

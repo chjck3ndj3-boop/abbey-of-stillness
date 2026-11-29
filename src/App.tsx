@@ -199,6 +199,25 @@ export default function App() {
 
   const startWalkToAction = (action: 'candle' | 'confessional', target: [number, number, number]) => {
     const dist = Math.hypot(target[0] - avatarPos[0], target[2] - avatarPos[2]);
+    const walkHintMap: Record<AppLang, { candle: string; confessional: string }> = {
+      vi: {
+        candle: 'Đang bước tới bục nến...',
+        confessional: 'Đang bước tới buồng xám hối...',
+      },
+      en: {
+        candle: 'Walking to the candle stand...',
+        confessional: 'Walking to the confessional...',
+      },
+      es: {
+        candle: 'Caminando hacia el candelero...',
+        confessional: 'Caminando hacia el confesionario...',
+      },
+      fr: {
+        candle: 'Marche vers le chandelier...',
+        confessional: 'Marche vers le confessionnal...',
+      },
+    };
+
     if (dist <= 0.45) {
       setWalkTarget(null);
       setPendingAction(null);
@@ -214,18 +233,11 @@ export default function App() {
       }
       return;
     }
+
     setPendingAction(action);
     setWalkTarget(target);
     setPose('walking');
-    setStatusHint(
-      lang === 'vi'
-        ? action === 'candle'
-          ? 'Đang bước tới bục nến...'
-          : 'Đang bước tới buồng xám hối...'
-        : action === 'candle'
-          ? 'Walking to the candle stand...'
-          : 'Walking to the confessional...'
-    );
+    setStatusHint(walkHintMap[lang][action]);
   };
 
   const handleArriveWalkTarget = () => {
