@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { Canvas } from '@react-three/fiber';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import {
+import { InfoContactModal } from './components/ui/InfoContactModal';
   AudioSettings,
   AvatarPose,
   ConfessionalStatus,
@@ -9,25 +12,40 @@ import {
   PrayerCandle,
 } from './types/game';
 import { PrayerCircle } from './types/circle';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { ChurchScene } from './components/3d/ChurchScene';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { PlayerAvatar } from './components/3d/PlayerAvatar';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { CandleStand } from './components/3d/CandleStand';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { ConfessionalBooth } from './components/3d/ConfessionalBooth';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { AudioMixer } from './components/ui/AudioMixer';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { LiturgySchedulePanel } from './components/ui/LiturgySchedulePanel';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { TouchPad } from './components/ui/TouchPad';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { PrayerBookModal } from './components/ui/PrayerBookModal';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { ChantPlayerPanel } from './components/ui/ChantPlayerPanel';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { VoicePrayerFrame } from './components/ui/VoicePrayerFrame';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { PrayerCirclePanel } from './components/ui/PrayerCirclePanel';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { SceneErrorBoundary } from './components/ui/SceneErrorBoundary';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import {
+import { InfoContactModal } from './components/ui/InfoContactModal';
   incrementRosaryBead,
   loadActiveCandles,
   loadRosaryProgress,
   saveCandle,
 } from './services/storageService';
 import {
+import { InfoContactModal } from './components/ui/InfoContactModal';
   createLocalCircle,
   leaveLocalCircle,
   loadLocalCircle,
@@ -35,8 +53,11 @@ import {
   updateCircleSharedIntention,
 } from './services/circleService';
 import { findNearestPewSeat, SeatTarget } from './utils/pewSeats';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import { stepWithCollision } from './utils/collision';
+import { InfoContactModal } from './components/ui/InfoContactModal';
 import {
+import { InfoContactModal } from './components/ui/InfoContactModal';
   AppLang,
   detectInitialLang,
   LANG_LABELS,
