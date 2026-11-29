@@ -1,0 +1,79 @@
+import { useRef } from 'react';
+import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
+import { PrayerCandle } from '../../types/game';
+
+interface CandleStandProps {
+  candles: PrayerCandle[];
+  onSelectCandle: (candle: PrayerCandle) => void;
+  onLightSlot: (slotIndex: number) => void;
+}
+
+const SLOT_POSITIONS: [number, number][] = [
+  [-0.45, -0.15],
+  [-0.15, -0.15],
+  [0.15, -0.15],
+  [0.45, -0.15],
+  [-0.45, 0.15],
+  [-0.15, 0.15],
+  [0.15, 0.15],
+  [0.45, 0.15],
+];
+
+function FlameMesh({ active }: { active: boolean }) {
+  const flameRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (!flameRef.current || !active) return;
+    const t = clock.getElapsedTime();
+    flameRef.current.scale.y = 1 + Math.sin(t * 11) * 0.18;
+    flameRef.current.rotation.z = Math.cos(t * 8) * 0.08;
+  });
+
+  if (!active) return null;
+
+  return (
+    <group position={[0, 0.24, 0]}>
+      <mesh ref={flameRef}>
+        <coneGeometry args={[0.035, 0.11, 8]} />
+        <meshStandardMaterial color="#ffd166" emissive="#ff9f1c" emissiveIntensity={2.2} />
+      </mesh>
+    </group>
+  );
+}
+
+export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStandProps) {
+  return (
+    <group position={[5.4, 0, -7.2]}>
+      <pointLight position={[0, 1.35, 0]} color="#ffae42" intensity={0.75} distance={3.8} decay={2} />
+      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.3, 0.9, 0.7]} />
+        <meshStandardMaterial color="#4a3525" roughness={0.75} />
+      </mesh>
+
+      {SLOT_POSITIONS.map(([sx, sz], idx) => {
+        const activeCandle = candles.find((c) => c.slotIndex === idx);
+        return (
+          <group
+            key={idx}
+            position={[sx, 0.9, sz]}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (activeCandle) {
+                onSelectCandle(activeCandle);
+              } else {
+                onLightSlot(idx);
+              }
+            }}
+          >
+            <mesh position={[0, 0.09, 0]} castShadow>
+              <cylinderGeometry args={[0.045, 0.045, 0.18, 10]} />
+              <meshStandardMaterial color="#fff8e7" roughness={0.4} />
+            </mesh>
+            <FlameMesh active={Boolean(activeCandle)} />
+          </group>
+        );
+      })}
+    </group>
+  );
+}
