@@ -190,6 +190,31 @@ export default function App() {
     }, 240);
   };
 
+    // aos_action_walk_v1
+  const [walkTarget, setWalkTarget] = useState<[number, number, number] | null>(null);
+  const [pendingAction, setPendingAction] = useState<'candle' | 'confessional' | null>(null);
+
+  const startWalkToAction = (action: 'candle' | 'confessional', target: [number, number, number]) => {
+    setPendingAction(action);
+    setWalkTarget(target);
+    setPose('walking');
+  };
+
+  const handleArriveWalkTarget = () => {
+    const act = pendingAction;
+    setWalkTarget(null);
+    setPendingAction(null);
+    if (act === 'candle') {
+      const firstFreeSlot = [0, 1, 2, 3, 4, 5].find((s) => !candles.some((c) => c.slotIndex === s)) ?? 0;
+      setPose('kneeling');
+      setSelectedSlot(firstFreeSlot);
+    } else if (act === 'confessional') {
+      setPose('kneeling');
+      setConfessionalStatus('in_session');
+      setConfessionalOpen(true);
+      setStatusHint(t.hintConfessional);
+    }
+  };
   const handleTouchMove = (dx: number, dz: number) => {
     triggerWalkStep(dx, dz);
   };
@@ -269,7 +294,7 @@ export default function App() {
       >
         <Canvas key={cameraKey} shadows dpr={[1, 2]} camera={{ position: DEFAULT_CAMERA_POS, fov: 52 }}>
           <ChurchScene mood={mood} onSelectSeat={handleSelectSeat} />
-          <PlayerAvatar pose={pose} position={avatarPos} onPositionChange={setAvatarPos} />
+          <PlayerAvatar pose={pose} position={avatarPos} onPositionChange={setAvatarPos}  walkTarget={walkTarget} onArriveTarget={handleArriveWalkTarget}/>
           <CandleStand
             candles={candles}
             onLightSlot={(slot) => {

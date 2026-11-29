@@ -1,176 +1,180 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { AvatarPose } from '../../types/game';
-import { stepWithCollision } from '../../utils/collision';
 
 interface PlayerAvatarProps {
   pose: AvatarPose;
   position: [number, number, number];
-  onPositionChange?: (pos: [number, number, number]) => void;
+  onPositionChange?: (nextPos: [number, number, number]) => void;
+  onPoseChange?: (nextPose: AvatarPose) => void;
+  walkTarget?: [number, number, number] | null;
+  onArriveTarget?: () => void;
 }
 
-export function PlayerAvatar({ pose, position, onPositionChange }: PlayerAvatarProps) {
+export function PlayerAvatar({
+  pose,
+  position,
+  onPositionChange,
+  onPoseChange,
+  walkTarget,
+  onArriveTarget,
+}: PlayerAvatarProps) {
+  const { camera } = useThree();
   const rootRef = useRef<THREE.Group>(null);
   const pelvisRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
-  const robeSkirtRef = useRef<THREE.Mesh>(null);
   const leftArmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Group>(null);
   const rightLegRef = useRef<THREE.Group>(null);
   const leftShinRef = useRef<THREE.Group>(null);
   const rightShinRef = useRef<THREE.Group>(null);
-
-  const keysPressed = useRef<Record<string, boolean>>({});
-  const posRef = useRef<[number, number, number]>(position);
+  const robeSkirtRef = useRef<THREE.Mesh>(null);
+  const heldKeysRef = useRef<Set<string>>(new Set());
+  const wasMovingRef = useRef(false);
 
   useEffect(() => {
-    const prev = posRef.current;
-    const dx = position[0] - prev[0];
-    const dz = position[2] - prev[2];
-    posRef.current = position;
-    if (rootRef.current) {
-      rootRef.current.position.set(position[0], position[1], position[2]);
-      if (Math.hypot(dx, dz) > 0.001) {
-        rootRef.current.rotation.y = Math.atan2(dx, dz);
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const k = e.key.toLowerCase();
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        e.preventDefault();
+        heldKeysRef.current.add(k);
       }
-    }
-  }, [position]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      keysPressed.current[e.code] = true;
     };
-    const handleKeyUp = (e: KeyboardEvent) => {
-      keysPressed.current[e.code] = false;
+    const onKeyUp = (e: KeyboardEvent) => {
+      heldKeysRef.current.delete(e.key.toLowerCase());
     };
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
+    const onBlur = () => {
+      heldKeysRef.current.clear();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
     };
   }, []);
 
   useFrame(({ clock }, delta) => {
-    if (
-      !rootRef.current ||
-      !pelvisRef.current ||
-      !torsoRef.current ||
-      !robeSkirtRef.current ||
-      !leftArmRef.current ||
-      !rightArmRef.current ||
-      !leftLegRef.current ||
-      !rightLegRef.current ||
-      !leftShinRef.current ||
-      !rightShinRef.current
-    ) {
-      return;
-    }
-
     const t = clock.getElapsedTime();
-    let moving = pose === 'walking';
+    const clampedDelta = Math.min(delta, 0.05);
+    const speed = 3.2;
 
-    if (pose === 'idle' || pose === 'walking') {
-      const speed = 2.6 * Math.min(delta, 0.05);
-      let moveX = 0;
-      let moveZ = 0;
-      if (keysPressed.current['KeyW'] || keysPressed.current['ArrowUp']) moveZ -= speed;
-      if (keysPressed.current['KeyS'] || keysPressed.current['ArrowDown']) moveZ += speed;
-      if (keysPressed.current['KeyA'] || keysPressed.current['ArrowLeft']) moveX -= speed;
-      if (keysPressed.current['KeyD'] || keysPressed.current['ArrowRight']) moveX += speed;
+    const keys = heldKeysRef.current;
+    let moveForward = 0;
+    let moveRight = 0;
+    if (keys.has('w') || keys.has('arrowup')) moveForward += 1;
+    if (keys.has('s') || keys.has('arrowdown')) moveForward -= 1;
+    if (keys.has('d') || keys.has('arrowright')) moveRight += 1;
+    if (keys.has('a') || keys.has('arrowleft')) moveRight -= 1;
 
-      if (moveX !== 0 || moveZ !== 0) {
-        const curX = rootRef.current.position.x;
-        const curZ = rootRef.current.position.z;
-        const [nextX, nextZ] = stepWithCollision(curX, curZ, moveX, moveZ);
+    if (moveForward !== 0 || moveRight !== 0) {
+      const forwardVec = new THREE.Vector3();
+      camera.getWorldDirection(forwardVec);
+      forwardVec.y = 0;
+      if (forwardVec.lengthSq() > 1e-6) {
+        forwardVec.normalize();
+      } else {
+        forwardVec.set(0, 0, -1);
+      }
+      const rightVec = new THREE.Vector3().crossVectors(forwardVec, new THREE.Vector3(0, 1, 0)).normalize();
+      const wishDir = new THREE.Vector3()
+        .addScaledVector(forwardVec, moveForward)
+        .addScaledVector(rightVec, moveRight);
 
-        if (nextX !== curX || nextZ !== curZ) {
-          moving = true;
-          rootRef.current.position.x = nextX;
-          rootRef.current.position.z = nextZ;
-          rootRef.current.rotation.y = Math.atan2(nextX - curX, nextZ - curZ);
-          posRef.current = [nextX, 0, nextZ];
-          onPositionChange?.([nextX, 0, nextZ]);
+      if (wishDir.lengthSq() > 1e-6) {
+        wishDir.normalize();
+        const step = clampedDelta * speed;
+        const nextX = THREE.MathUtils.clamp(position[0] + wishDir.x * step, -9.8, 9.8);
+        const nextZ = THREE.MathUtils.clamp(position[2] + wishDir.z * step, -8.8, 8.8);
+        onPositionChange?.([nextX, position[1], nextZ]);
+        if (rootRef.current) {
+          rootRef.current.rotation.y = Math.atan2(wishDir.x, wishDir.z);
         }
+        if (!wasMovingRef.current && pose !== 'walking') {
+          onPoseChange?.('walking');
+        }
+        wasMovingRef.current = true;
+      }
+    } else if (wasMovingRef.current) {
+      wasMovingRef.current = false;
+      if (pose === 'walking') {
+        onPoseChange?.('idle');
+      }
+    } else if (walkTarget) {
+      const dxTarget = walkTarget[0] - position[0];
+      const dzTarget = walkTarget[2] - position[2];
+      const dist = Math.hypot(dxTarget, dzTarget);
+      if (dist > 0.22) {
+        const dirX = dxTarget / dist;
+        const dirZ = dzTarget / dist;
+        const moveDist = Math.min(clampedDelta * speed, dist);
+        const nextX = THREE.MathUtils.clamp(position[0] + dirX * moveDist, -9.8, 9.8);
+        const nextZ = THREE.MathUtils.clamp(position[2] + dirZ * moveDist, -8.8, 8.8);
+        onPositionChange?.([nextX, position[1], nextZ]);
+        if (rootRef.current) {
+          rootRef.current.rotation.y = Math.atan2(dirX, dirZ);
+        }
+        if (pose !== 'walking') {
+          onPoseChange?.('walking');
+        }
+      } else {
+        onPositionChange?.([walkTarget[0], position[1], walkTarget[2]]);
+        onArriveTarget?.();
       }
     }
 
     let targetPelvisY = 0.78;
-    let targetTorsoPitch = 0.05;
+    let targetTorsoPitch = 0;
     let targetLegPitch = 0;
     let targetShinPitch = 0;
-    let targetArmPitch = -0.35;
-    let targetArmInward = 0.25;
-    let targetSkirtScaleY = 1;
-    let targetSkirtPitch = 0;
+    let targetArmPitch = 0;
+    let targetArmInward = 0.08;
 
-    if (pose === 'sitting') {
-      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, Math.PI, 0.18);
-      targetPelvisY = 0.5;
+    if (pose === 'walking') {
+      const swing = Math.sin(t * 7.5);
+      targetPelvisY = 0.79 + Math.abs(Math.cos(t * 7.5)) * 0.025;
       targetTorsoPitch = 0.06;
-      targetLegPitch = -Math.PI / 2;
-      targetShinPitch = Math.PI / 2;
-      targetArmPitch = -0.4;
-      targetArmInward = 0.22;
-      targetSkirtScaleY = 0.55;
-      targetSkirtPitch = -0.45;
+      targetLegPitch = swing * 0.52;
+      targetShinPitch = Math.max(0, -swing) * 0.42;
+      targetArmPitch = -swing * 0.42;
+    } else if (pose === 'sitting') {
+      targetPelvisY = 0.52;
+      targetTorsoPitch = -0.04;
+      targetLegPitch = -1.42;
+      targetShinPitch = 1.42;
+      targetArmPitch = -0.25;
+      targetArmInward = 0.16;
     } else if (pose === 'kneeling' || pose === 'confessing') {
-      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, Math.PI, 0.18);
-      targetPelvisY = 0.44;
-      targetTorsoPitch = 0.16;
-      targetLegPitch = 0;
-      targetShinPitch = Math.PI / 2;
-      targetArmPitch = -0.88;
-      targetArmInward = 0.38;
-      targetSkirtScaleY = 0.62;
-      targetSkirtPitch = 0.15;
+      targetPelvisY = 0.46;
+      targetTorsoPitch = pose === 'confessing' ? 0.18 : 0.08;
+      targetLegPitch = -1.25;
+      targetShinPitch = 1.65;
+      targetArmPitch = -0.52;
+      targetArmInward = 0.28;
     } else {
-      const walkSwing = moving ? Math.sin(t * 8.5) * 0.48 : 0;
-      targetPelvisY = 0.78 + (moving ? Math.abs(Math.cos(t * 8.5)) * 0.025 : 0);
-      targetTorsoPitch = moving ? 0.08 : 0.04;
-      targetSkirtScaleY = 1;
-      targetSkirtPitch = moving ? Math.sin(t * 8.5) * 0.04 : 0;
-
-      leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, walkSwing, 0.2);
-      rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, -walkSwing, 0.2);
-      leftShinRef.current.rotation.x = THREE.MathUtils.lerp(
-        leftShinRef.current.rotation.x,
-        moving ? Math.max(0, -walkSwing) * 0.55 : 0,
-        0.2
-      );
-      rightShinRef.current.rotation.x = THREE.MathUtils.lerp(
-        rightShinRef.current.rotation.x,
-        moving ? Math.max(0, walkSwing) * 0.55 : 0,
-        0.2
-      );
-
-      leftArmRef.current.rotation.x = THREE.MathUtils.lerp(
-        leftArmRef.current.rotation.x,
-        -0.38 - walkSwing * 0.25,
-        0.2
-      );
-      rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
-        rightArmRef.current.rotation.x,
-        -0.38 + walkSwing * 0.25,
-        0.2
-      );
-      leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, -0.26, 0.2);
-      rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, 0.26, 0.2);
+      targetPelvisY = 0.78 + Math.sin(t * 2.1) * 0.012;
+      targetArmPitch = Math.sin(t * 1.8) * 0.04;
     }
 
-    pelvisRef.current.position.y = THREE.MathUtils.lerp(pelvisRef.current.position.y, targetPelvisY, 0.18);
-    torsoRef.current.rotation.x = THREE.MathUtils.lerp(torsoRef.current.rotation.x, targetTorsoPitch, 0.18);
-    robeSkirtRef.current.scale.y = THREE.MathUtils.lerp(robeSkirtRef.current.scale.y, targetSkirtScaleY, 0.18);
-    robeSkirtRef.current.rotation.x = THREE.MathUtils.lerp(robeSkirtRef.current.rotation.x, targetSkirtPitch, 0.18);
-
-    if (pose === 'sitting' || pose === 'kneeling' || pose === 'confessing') {
+    if (pelvisRef.current) {
+      pelvisRef.current.position.y = THREE.MathUtils.lerp(pelvisRef.current.position.y, targetPelvisY, 0.18);
+    }
+    if (torsoRef.current) {
+      torsoRef.current.rotation.x = THREE.MathUtils.lerp(torsoRef.current.rotation.x, targetTorsoPitch, 0.18);
+    }
+    if (leftLegRef.current && rightLegRef.current && leftShinRef.current && rightShinRef.current) {
       leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, targetLegPitch, 0.18);
       rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, targetLegPitch, 0.18);
       leftShinRef.current.rotation.x = THREE.MathUtils.lerp(leftShinRef.current.rotation.x, targetShinPitch, 0.18);
       rightShinRef.current.rotation.x = THREE.MathUtils.lerp(rightShinRef.current.rotation.x, targetShinPitch, 0.18);
-
+    }
+    if (leftArmRef.current && rightArmRef.current) {
       leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, targetArmPitch, 0.18);
       rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, targetArmPitch, 0.18);
       leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, -targetArmInward, 0.18);
