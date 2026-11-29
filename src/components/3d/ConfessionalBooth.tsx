@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ConfessionalStatus } from '../../types/game';
 
 interface ConfessionalBoothProps {
@@ -12,8 +13,24 @@ export function ConfessionalBooth({
   const lampColor =
     status === 'available' ? '#22c55e' : status === 'in_session' ? '#f59e0b' : '#94a3b8';
 
-  const handleClick = (e: { stopPropagation: () => void }) => {
+  const downPosRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handlePointerDown = (e: { stopPropagation: () => void; clientX?: number; clientY?: number }) => {
     e.stopPropagation();
+    if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+      downPosRef.current = { x: e.clientX, y: e.clientY };
+    } else {
+      downPosRef.current = null;
+    }
+  };
+
+  const handleClick = (e: { stopPropagation: () => void; clientX?: number; clientY?: number }) => {
+    e.stopPropagation();
+    if (downPosRef.current && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+      const moved = Math.hypot(e.clientX - downPosRef.current.x, e.clientY - downPosRef.current.y);
+      downPosRef.current = null;
+      if (moved > 10) return;
+    }
     onEnterConfessional();
   };
 
@@ -30,6 +47,7 @@ export function ConfessionalBooth({
     <group
       position={[-6.35, 0, 3.8]}
       rotation={[0, Math.PI / 2, 0]}
+      onPointerDown={handlePointerDown}
       onClick={handleClick}
       onPointerOver={handleOver}
       onPointerOut={handleOut}
