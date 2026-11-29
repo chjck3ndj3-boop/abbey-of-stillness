@@ -411,9 +411,7 @@ export default function App() {
                 className={`px-2.5 py-1.5 rounded-xl font-medium transition ${
                   chantOpen ? 'bg-amber-500 text-black' : 'bg-amber-500/20 border border-amber-400/35 hover:bg-amber-500/30 text-amber-200'
                 }`}
-              >
-                Chant
-              </button>
+              >Kinh nhạc</button>
               <button
                 type="button"
                 onClick={() => {

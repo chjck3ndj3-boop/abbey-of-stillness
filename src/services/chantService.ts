@@ -2,45 +2,34 @@ export interface SacredChantTrack {
   id: string;
   title: string;
   subtitle: string;
-  tempoMs: number;
-  chords: number[][];
+  stepMs: number;
+  droneHz: number;
+  melodyHz: number[];
 }
 
 export const SACRED_CHANT_TRACKS: SacredChantTrack[] = [
   {
     id: 'chant-lauds',
-    title: 'Dawn Antiphon (Kinh Nhạc Sáng)',
-    subtitle: 'Gentle fifths & soft fourths for morning stillness',
-    tempoMs: 3600,
-    chords: [
-      [146.83, 220.0, 293.66],
-      [164.81, 246.94, 329.63],
-      [174.61, 261.63, 349.23],
-      [146.83, 220.0, 293.66],
-    ],
+    title: 'Kinh Nhạc Ban Mai (Dawn Chant)',
+    subtitle: 'Giai điệu bình minh thanh tịnh & tiếng ngân trầm',
+    stepMs: 1350,
+    droneHz: 146.83, // D3
+    melodyHz: [293.66, 329.63, 349.23, 392.0, 440.0, 392.0, 349.23, 329.63, 293.66],
   },
   {
     id: 'chant-vespers',
-    title: 'Evening Kyrie (Kinh Nhạc Chiều)',
-    subtitle: 'Slow contemplative cadence at dusk',
-    tempoMs: 4200,
-    chords: [
-      [130.81, 196.0, 261.63],
-      [110.0, 164.81, 220.0],
-      [146.83, 220.0, 293.66],
-      [130.81, 196.0, 246.94],
-    ],
+    title: 'Kinh Nhạc Chiều Tà (Evening Kyrie)',
+    subtitle: 'Nhịp tụng chậm rãi lúc hoàng hôn',
+    stepMs: 1550,
+    droneHz: 130.81, // C3
+    melodyHz: [261.63, 293.66, 329.63, 349.23, 329.63, 293.66, 261.63, 246.94, 261.63],
   },
   {
     id: 'chant-compline',
-    title: 'Night Salve (Kinh Nhạc Đêm Trăng)',
-    subtitle: 'Low resonant voices for late-night quietness',
-    tempoMs: 4600,
-    chords: [
-      [110.0, 164.81, 220.0],
-      [98.0, 146.83, 196.0],
-      [123.47, 185.0, 246.94],
-      [110.0, 164.81, 220.0],
-    ],
+    title: 'Kinh Nhạc Đêm Khuya (Night Salve)',
+    subtitle: 'Âm vực trầm ấm cho giờ tĩnh nguyện ban đêm',
+    stepMs: 1700,
+    droneHz: 110.0, // A2
+    melodyHz: [220.0, 246.94, 261.63, 293.66, 329.63, 293.66, 261.63, 246.94, 220.0],
   },
 ];
