@@ -25,7 +25,7 @@ function collidesWithObstacle(x: number, z: number): boolean {
     }
   }
 
-  if (Math.abs(x - -4.35) < 0.85 + playerRadius && Math.abs(z - 3.55) < 0.65 + playerRadius) {
+  if (Math.abs(x - -6.35) < 0.55 + playerRadius && Math.abs(z - 3.8) < 0.85 + playerRadius) {
     return true;
   }
 

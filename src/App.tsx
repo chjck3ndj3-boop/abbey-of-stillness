@@ -36,13 +36,20 @@ import { findNearestPewSeat, SeatTarget } from './utils/pewSeats';
 
 const DEFAULT_CAMERA_POS: [number, number, number] = [0, 3.2, 9.5];
 
+function getRealtimeMood(): LightingMood {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 17) return 'morning';
+  if (hour >= 17 && hour < 20) return 'sunset';
+  return 'night';
+}
+
 export default function App() {
-  const [mood, setMood] = useState<LightingMood>('night');
+  const [mood, setMood] = useState<LightingMood>(() => getRealtimeMood());
   const [pose, setPose] = useState<AvatarPose>('idle');
   const [avatarPos, setAvatarPos] = useState<[number, number, number]>([0, 0, 6.2]);
   const [cameraKey, setCameraKey] = useState(0);
   const [statusHint, setStatusHint] = useState(
-    'Drag to look around • Tap any pew to sit • WASD / Arrows or Pad to walk'
+    'Drag to look around â€¢ Tap any pew to sit â€¢ WASD / Arrows or Pad to walk'
   );
 
   const [candles, setCandles] = useState<PrayerCandle[]>([]);
@@ -96,7 +103,7 @@ export default function App() {
   const handleStartSession = (session: LiturgySession) => {
     setActiveSession(session);
     setMood(session.recommendedMood);
-    setStatusHint(`Joined: ${session.title} • Tap any pew or press Sit near a bench.`);
+    setStatusHint(`Joined: ${session.title} â€¢ Tap any pew or press Sit near a bench.`);
   };
 
   const handleSelectSeat = (seat: SeatTarget) => {
@@ -171,7 +178,7 @@ export default function App() {
         <ConfessionalBooth
           status={confessionalStatus}
           onEnterConfessional={() => {
-            setAvatarPos([-4.35, 0, 4.15]);
+            setAvatarPos([-5.35, 0, 3.8]);
             setPose('confessing');
             setConfessionalStatus('in_session');
             setConfessionalOpen(true);
@@ -346,7 +353,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-xs rounded-2xl bg-slate-900 border border-amber-400/25 p-4 text-white space-y-3 text-xs">
             <div className="text-amber-300 font-semibold">Active Candle Intention</div>
-            <p className="text-white/90 leading-relaxed">“{viewingCandle.intention}”</p>
+            <p className="text-white/90 leading-relaxed">â€œ{viewingCandle.intention}â€</p>
             <div className="flex justify-end">
               <button
                 type="button"
@@ -414,11 +421,11 @@ export default function App() {
             </button>
           </div>
           <p className="text-white/80 italic">
-            “May stillness steady the mind and warmth remain in the heart.”
+            â€œMay stillness steady the mind and warmth remain in the heart.â€
           </p>
           <div className="flex items-center justify-between">
             <span>
-              Beads: <b>{rosary.beadsCompleted % 50}/50</b> • Rounds: <b>{rosary.rosariesCompleted}</b>
+              Beads: <b>{rosary.beadsCompleted % 50}/50</b> â€¢ Rounds: <b>{rosary.rosariesCompleted}</b>
             </span>
             <button
               type="button"
