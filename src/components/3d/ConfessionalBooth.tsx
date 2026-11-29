@@ -29,7 +29,7 @@ export function ConfessionalBooth({
     if (downPosRef.current && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
       const moved = Math.hypot(e.clientX - downPosRef.current.x, e.clientY - downPosRef.current.y);
       downPosRef.current = null;
-      if (moved > 10) return;
+      if (moved > 12) return;
     }
     onEnterConfessional();
   };
@@ -52,6 +52,11 @@ export function ConfessionalBooth({
       onPointerOver={handleOver}
       onPointerOut={handleOut}
     >
+      {/* Vung hit bao phu toan bo buong xam hoi de an da diem de dang */}
+      <mesh position={[0, 1.25, 0.25]}>
+        <boxGeometry args={[2.2, 2.6, 1.75]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
       <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.65, 2.3, 0.95]} />
         <meshStandardMaterial color="#4a2c18" roughness={0.75} />

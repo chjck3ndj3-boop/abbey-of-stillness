@@ -295,6 +295,15 @@ export default function App() {
     setCircle(null);
   };
 
+    const renderSanitizedIntention = (raw?: string): string => {
+    if (!raw) return 'Peace and quiet grace';
+    const trimmed = raw.trim();
+    if (!trimmed) return 'Peace and quiet grace';
+    if (/[\u0080-\u00FF]/.test(trimmed) && !/[\u0100-\u024F\u1E00-\u1EFF]/.test(trimmed)) {
+      return 'Peace and quiet grace';
+    }
+    return trimmed;
+  };
   const dailyReflection = (() => {
     const quotes: Record<AppLang, string[]> = {
       vi: [
@@ -628,7 +637,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-xs rounded-2xl bg-slate-900 border border-amber-400/25 p-4 text-white space-y-3 text-xs">
             <div className="text-amber-300 font-semibold">{t.activeCandleTitle}</div>
-            <p className="text-white/90 leading-relaxed">“{viewingCandle.intention}”</p>
+            <p className="text-white/90 leading-relaxed">{renderSanitizedIntention(viewingCandle.intention)}</p>
             <div className="flex justify-end">
               <button
                 type="button"

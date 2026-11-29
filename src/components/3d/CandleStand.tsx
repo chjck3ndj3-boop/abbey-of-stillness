@@ -41,8 +41,24 @@ function FlameMesh({ active }: { active: boolean }) {
 }
 
 export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStandProps) {
-  const handleStandPress = (e: { stopPropagation: () => void }) => {
+  const downPosRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handlePointerDown = (e: { stopPropagation: () => void; clientX?: number; clientY?: number }) => {
     e.stopPropagation();
+    if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+      downPosRef.current = { x: e.clientX, y: e.clientY };
+    } else {
+      downPosRef.current = null;
+    }
+  };
+
+  const handleStandPress = (e: { stopPropagation: () => void; clientX?: number; clientY?: number }) => {
+    e.stopPropagation();
+    if (downPosRef.current && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+      const moved = Math.hypot(e.clientX - downPosRef.current.x, e.clientY - downPosRef.current.y);
+      downPosRef.current = null;
+      if (moved > 12) return;
+    }
     const usedSlots = new Set(candles.map((c) => c.slotIndex));
     const freeIdx = SLOT_POSITIONS.findIndex((_, i) => !usedSlots.has(i));
     if (freeIdx >= 0) {
@@ -64,15 +80,22 @@ export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStan
   return (
     <group
       position={[6.8, 0, -4.8]}
+      onPointerDown={handlePointerDown}
+      onClick={handleStandPress}
       onPointerOver={handleOver}
       onPointerOut={handleOut}
     >
+      {/* Vung hit bao phu toan bo buc nen de an da diem de dang */}
+      <mesh position={[0, 0.85, 0]}>
+        <boxGeometry args={[2.1, 1.75, 1.55]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
       <pointLight position={[0, 1.35, 0]} color="#ffae42" intensity={1.05} distance={4.8} decay={2} />
-      <mesh position={[0, 0.04, 0]} receiveShadow onPointerDown={handleStandPress}>
+      <mesh position={[0, 0.04, 0]} receiveShadow>
         <boxGeometry args={[1.65, 0.08, 1.15]} />
         <meshStandardMaterial color="#3b2618" roughness={0.65} />
       </mesh>
-      <mesh position={[0, 0.45, 0]} castShadow receiveShadow onPointerDown={handleStandPress}>
+      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.3, 0.9, 0.7]} />
         <meshStandardMaterial color="#4a3525" roughness={0.75} />
       </mesh>
@@ -83,8 +106,14 @@ export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStan
           <group
             key={idx}
             position={[sx, 0.9, sz]}
-            onPointerDown={(e) => {
+            onPointerDown={handlePointerDown}
+            onClick={(e) => {
               e.stopPropagation();
+              if (downPosRef.current && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+                const moved = Math.hypot(e.clientX - downPosRef.current.x, e.clientY - downPosRef.current.y);
+                downPosRef.current = null;
+                if (moved > 12) return;
+              }
               if (activeCandle) {
                 onSelectCandle(activeCandle);
               } else {
@@ -93,8 +122,13 @@ export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStan
             }}
           >
             <mesh position={[0, 0.09, 0]} castShadow>
-              <cylinderGeometry args={[0.045, 0.045, 0.18, 10]} />
-              <meshStandardMaterial color="#fff8e7" roughness={0.4} />
+              <cylinderGeometry args={[0.045, 0.05, 0.18, 12]} />
+              <meshStandardMaterial
+                color={activeCandle ? '#fff3d6' : '#8d7b68'}
+                emissive={activeCandle ? '#ff9f1c' : '#000000'}
+                emissiveIntensity={activeCandle ? 0.55 : 0}
+                roughness={0.5}
+              />
             </mesh>
             <FlameMesh active={Boolean(activeCandle)} />
           </group>
