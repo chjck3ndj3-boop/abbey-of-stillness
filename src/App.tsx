@@ -341,13 +341,13 @@ export default function App() {
 
             {mobileDrawer === 'sound' && (
               <div className="sm:hidden">
-                {sidePanelsOpen && <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />}
+                {sidePanelsOpen && <AudioMixer lang={lang} settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />}
               </div>
             )}
             {mobileDrawer === 'hours' && (
               <div className="md:hidden">
                 {sidePanelsOpen && <LiturgySchedulePanel
-                  activeSession={activeSession}
+                  lang={lang} activeSession={activeSession}
                   onStartSession={handleStartSession}
                   onStopSession={() => setActiveSession(null)}
                 />}
@@ -356,7 +356,7 @@ export default function App() {
             {mobileDrawer === 'circle' && (
               <div className="lg:hidden">
                 {sidePanelsOpen && <PrayerCirclePanel
-                  circle={circle}
+                  lang={lang} circle={circle}
                   currentPose={pose}
                   currentMood={mood}
                   onCreateCircle={handleCreateCircle}
@@ -367,12 +367,12 @@ export default function App() {
             )}
 
             <div className="hidden sm:block">
-              {sidePanelsOpen && <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />}
+              {sidePanelsOpen && <AudioMixer lang={lang} settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />}
             </div>
 
             <div className="hidden lg:block">
               {sidePanelsOpen && <PrayerCirclePanel
-                circle={circle}
+                lang={lang} circle={circle}
                 currentPose={pose}
                 currentMood={mood}
                 onCreateCircle={handleCreateCircle}
@@ -384,7 +384,7 @@ export default function App() {
 
           <div className="hidden md:block absolute top-14 right-3 z-10">
             {sidePanelsOpen && <LiturgySchedulePanel
-              activeSession={activeSession}
+              lang={lang} activeSession={activeSession}
               onStartSession={handleStartSession}
               onStopSession={() => setActiveSession(null)}
             />}

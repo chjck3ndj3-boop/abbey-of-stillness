@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AudioSettings } from '../../types/game';
 
 interface AudioMixerProps {
+  lang?: 'vi' | 'en' | 'es' | 'fr';
   settings: AudioSettings;
   onChange: (next: AudioSettings) => void;
   bellTriggerCount?: number;
 }
 
-export function AudioMixer({ settings, onChange, bellTriggerCount = 0 }: AudioMixerProps) {
+export function AudioMixer({
+  lang = 'vi', settings, onChange, bellTriggerCount = 0 }: AudioMixerProps) {
   const ctxRef = useRef<AudioContext | null>(null);
   const organGainRef = useRef<GainNode | null>(null);
   const rainGainRef = useRef<GainNode | null>(null);
@@ -186,7 +188,7 @@ export function AudioMixer({ settings, onChange, bellTriggerCount = 0 }: AudioMi
   return (
     <div className="rounded-xl bg-black/65 border border-white/10 p-3 text-white backdrop-blur-md text-xs w-64 max-w-full space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-amber-300">Ambient & Bell</span>
+        <span className="font-semibold text-amber-300">{lang === 'vi' ? '\u00c2m Thanh & Chu\u00f4ng' : 'Ambient & Bell'}</span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -207,7 +209,7 @@ export function AudioMixer({ settings, onChange, bellTriggerCount = 0 }: AudioMi
 
       <label className="block space-y-1">
         <div className="flex justify-between text-[11px] text-white/80">
-          <span>Sanctuary Bell</span>
+          <span>{lang === 'vi' ? 'Chu\u00f4ng Th\u00e1nh \u0110\u01b0\u1eddng' : 'Sanctuary Bell'}</span>
           <span>{Math.round(settings.bellVolume * 100)}%</span>
         </div>
         <input
@@ -226,7 +228,7 @@ export function AudioMixer({ settings, onChange, bellTriggerCount = 0 }: AudioMi
 
       <label className="block space-y-1">
         <div className="flex justify-between text-[11px] text-white/80">
-          <span>Organ Pad</span>
+          <span>{lang === 'vi' ? '\u0110\u00e0n Organ N\u1ec1n' : 'Organ Pad'}</span>
           <span>{Math.round(settings.organVolume * 100)}%</span>
         </div>
         <input
@@ -245,7 +247,7 @@ export function AudioMixer({ settings, onChange, bellTriggerCount = 0 }: AudioMi
 
       <label className="block space-y-1">
         <div className="flex justify-between text-[11px] text-white/80">
-          <span>Soft Rain</span>
+          <span>{lang === 'vi' ? 'M\u01b0a Nh\u1eb9' : 'Soft Rain'}</span>
           <span>{Math.round(settings.rainVolume * 100)}%</span>
         </div>
         <input

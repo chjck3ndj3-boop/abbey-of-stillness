@@ -3,12 +3,14 @@ import { LiturgySession } from '../../types/game';
 import { LITURGY_SESSIONS } from '../../services/liturgyService';
 
 interface LiturgySchedulePanelProps {
+  lang?: 'vi' | 'en' | 'es' | 'fr';
   activeSession: LiturgySession | null;
   onStartSession: (session: LiturgySession) => void;
   onStopSession: () => void;
 }
 
 export function LiturgySchedulePanel({
+  lang = 'vi',
   activeSession,
   onStartSession,
   onStopSession,
@@ -31,7 +33,7 @@ export function LiturgySchedulePanel({
   return (
     <div className="rounded-xl bg-black/60 p-3 text-white backdrop-blur-md text-xs w-72 max-w-full space-y-2.5">
       <div className="flex items-center justify-between font-semibold">
-        <span>Daily Hours</span>
+        <span>{lang === 'vi' ? 'C\u00e1c Gi\u1edd Kinh Trong Ng\u00e0y' : 'Daily Hours'}</span>
         {activeSession && (
           <button
             type="button"
