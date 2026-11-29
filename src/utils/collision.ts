@@ -1,6 +1,6 @@
 import { PEW_ROWS_Z } from './pewSeats';
 
-const PILLARS_Z = [-6.2, -2.2, 1.8, 5.8];
+const PILLARS_Z = [-2.2, 1.8, 5.8];
 
 export function collidesWithObstacle(x: number, z: number): boolean {
   const playerRadius = 0.34;

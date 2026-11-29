@@ -349,7 +349,7 @@ export function ChurchScene({ mood = 'morning', onSelectSeat }: ChurchSceneProps
         target={[0, 1.6, -2.5]}
         maxPolarAngle={Math.PI * 0.65}
         minDistance={3}
-        maxDistance={26}
+        maxDistance={32}
         enablePan={false}
       />
 

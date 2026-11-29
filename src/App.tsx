@@ -45,7 +45,7 @@ import {
   TRANSLATIONS,
 } from './i18n/translations';
 
-const DEFAULT_CAMERA_POS: [number, number, number] = [0, 3.2, 9.5];
+const DEFAULT_CAMERA_POS: [number, number, number] = [0, 5.2, 14.5];
 
 function getRealtimeMood(): LightingMood {
   const hour = new Date().getHours();
@@ -195,7 +195,7 @@ export default function App() {
           <CandleStand
             candles={candles}
             onLightSlot={(slot) => {
-              setAvatarPos([4.6, 0, -6.2]);
+              setAvatarPos([5.2, 0, -3.6]);
               setPose('kneeling');
               setSelectedSlot(slot);
             }}

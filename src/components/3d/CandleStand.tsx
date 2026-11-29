@@ -44,7 +44,7 @@ function FlameMesh({ active }: { active: boolean }) {
 
 export function CandleStand({ candles, onSelectCandle, onLightSlot }: CandleStandProps) {
   return (
-    <group position={[5.4, 0, -7.2]}>
+    <group position={[6.2, 0, -3.6]}>
       <pointLight position={[0, 1.35, 0]} color="#ffae42" intensity={0.75} distance={3.8} decay={2} />
       <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.3, 0.9, 0.7]} />
