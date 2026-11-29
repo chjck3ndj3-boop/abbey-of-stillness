@@ -80,6 +80,7 @@ export default function App() {
   const [mobileDrawer, setMobileDrawer] = useState<'sound' | 'hours' | 'circle' | null>(null);
 
   const [prayerBookOpen, setPrayerBookOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   const [chantOpen, setChantOpen] = useState(false);
   const [prayerFrameOpen, setPrayerFrameOpen] = useState(false);
   const [prayerFrameDraft, setPrayerFrameDraft] = useState('');
@@ -215,6 +216,13 @@ export default function App() {
       <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
         {!quietMode && (
           <button
+          type="button"
+          onClick={() => setInfoOpen(true)}
+          className="rounded-full bg-black/60 px-3 py-1.5 text-xs text-amber-200 backdrop-blur-md hover:bg-black/80"
+        >
+          Info
+        </button>
+        <button
             type="button"
             onClick={handleResetView}
             className="rounded-full bg-black/60 px-3 py-1.5 text-xs text-white/90 backdrop-blur-md hover:bg-black/80"
@@ -269,7 +277,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* NÃƒÂºt mÃ¡Â»Å¸ nhanh trÃƒÂªn mÃƒÂ n hÃƒÂ¬nh nhÃ¡Â»Â (Mobile) */}
+            {/* NÃƒÆ’Ã‚Âºt mÃƒÂ¡Ã‚Â»Ã…Â¸ nhanh trÃƒÆ’Ã‚Âªn mÃƒÆ’Ã‚Â n hÃƒÆ’Ã‚Â¬nh nhÃƒÂ¡Ã‚Â»Ã‚Â (Mobile) */}
             <div className="flex lg:hidden flex-wrap gap-1.5">
               <button
                 type="button"
@@ -465,7 +473,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-xs rounded-2xl bg-slate-900 border border-amber-400/25 p-4 text-white space-y-3 text-xs">
             <div className="text-amber-300 font-semibold">{t.activeCandleTitle}</div>
-            <p className="text-white/90 leading-relaxed">Ã¢â‚¬Å“{viewingCandle.intention}Ã¢â‚¬Â</p>
+            <p className="text-white/90 leading-relaxed">ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ{viewingCandle.intention}ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â</p>
             <div className="flex justify-end">
               <button
                 type="button"
@@ -533,7 +541,7 @@ export default function App() {
           <p className="text-white/80 italic">{t.beadsQuote}</p>
           <div className="flex items-center justify-between">
             <span>
-              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> Ã¢â‚¬Â¢ {t.roundsLabel}:{' '}
+              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ {t.roundsLabel}:{' '}
               <b>{rosary.rosariesCompleted}</b>
             </span>
             <button
@@ -575,6 +583,7 @@ export default function App() {
           setSelectedSlot(0);
         }}
       />
+      <InfoContactModal open={infoOpen} lang={lang} onClose={() => setInfoOpen(false)} />
     </div>
   );
 }
