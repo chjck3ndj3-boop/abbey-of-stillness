@@ -699,15 +699,17 @@ export default function App() {
           <span className="hidden md:inline text-white/75 italic max-w-xs truncate">"{dailyReflection}"</span>
           <button
             type="button"
-            onClick={() => {
-              const firstFreeSlot = [0, 1, 2, 3, 4, 5].find((s) => !candles.some((c) => c.slotIndex === s)) ?? 0;
-              setAvatarPos([5.7, 0, -4.8]);
-              setPose('kneeling');
-              setSelectedSlot(firstFreeSlot);
-            }}
+            onClick={() => startWalkToAction('candle', [5.7, 0, -4.8])}
             className="rounded-full bg-amber-500/25 px-2.5 py-1 text-amber-200 hover:bg-amber-500/40"
           >
-            {lang === 'vi' ? 'Th\u1eafp n\u1ebfn 24h' : 'Light 24h Candle'}
+            {lang === 'vi' ? 'Th\u1eafp n\u1ebfn' : 'Light Candle'}
+          </button>
+          <button
+            type="button"
+            onClick={() => startWalkToAction('confessional', [-5.35, 0, 3.8])}
+            className="rounded-full bg-rose-500/25 px-2.5 py-1 text-rose-200 hover:bg-rose-500/40"
+          >
+            {lang === 'vi' ? 'X\u00e1m h\u1ed1i' : 'Confession'}
           </button>
           <button
             type="button"
