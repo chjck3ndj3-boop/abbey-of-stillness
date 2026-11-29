@@ -434,7 +434,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* NÃƒÆ’Ã‚Âºt mÃƒÂ¡Ã‚Â»Ã…Â¸ nhanh trÃƒÆ’Ã‚Âªn mÃƒÆ’Ã‚Â n hÃƒÆ’Ã‚Â¬nh nhÃƒÂ¡Ã‚Â»Ã‚Â (Mobile) */}
+            {/* N m nhanh tr m n h nh (Mobile) */}
             <div className="flex lg:hidden flex-wrap gap-1.5">
               <button
                 type="button"
@@ -628,7 +628,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-xs rounded-2xl bg-slate-900 border border-amber-400/25 p-4 text-white space-y-3 text-xs">
             <div className="text-amber-300 font-semibold">{t.activeCandleTitle}</div>
-            <p className="text-white/90 leading-relaxed">ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ{viewingCandle.intention}ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â</p>
+            <p className="text-white/90 leading-relaxed">“{viewingCandle.intention}”</p>
             <div className="flex justify-end">
               <button
                 type="button"
@@ -696,7 +696,7 @@ export default function App() {
           <p className="text-white/80 italic">{t.beadsQuote}</p>
           <div className="flex items-center justify-between">
             <span>
-              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ {t.roundsLabel}:{' '}
+              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> ”¢ {t.roundsLabel}:{' '}
               <b>{rosary.rosariesCompleted}</b>
             </span>
             <button
