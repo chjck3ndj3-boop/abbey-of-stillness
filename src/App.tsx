@@ -17,6 +17,7 @@ import { AudioMixer } from './components/ui/AudioMixer';
 import { LiturgySchedulePanel } from './components/ui/LiturgySchedulePanel';
 import { TouchPad } from './components/ui/TouchPad';
 import { PrayerBookModal } from './components/ui/PrayerBookModal';
+import { ChantPlayerPanel } from './components/ui/ChantPlayerPanel';
 import { VoicePrayerFrame } from './components/ui/VoicePrayerFrame';
 import { PrayerCirclePanel } from './components/ui/PrayerCirclePanel';
 import { SceneErrorBoundary } from './components/ui/SceneErrorBoundary';
@@ -79,6 +80,7 @@ export default function App() {
   const [mobileDrawer, setMobileDrawer] = useState<'sound' | 'hours' | 'circle' | null>(null);
 
   const [prayerBookOpen, setPrayerBookOpen] = useState(false);
+  const [chantOpen, setChantOpen] = useState(false);
   const [prayerFrameOpen, setPrayerFrameOpen] = useState(false);
   const [prayerFrameDraft, setPrayerFrameDraft] = useState('');
 
@@ -267,7 +269,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* NÃºt má»Ÿ nhanh trÃªn mÃ n hÃ¬nh nhá» (Mobile) */}
+            {/* NÃƒÂºt mÃ¡Â»Å¸ nhanh trÃƒÂªn mÃƒÂ n hÃƒÂ¬nh nhÃ¡Â»Â (Mobile) */}
             <div className="flex lg:hidden flex-wrap gap-1.5">
               <button
                 type="button"
@@ -353,7 +355,7 @@ export default function App() {
             <TouchPad onMove={handleTouchMove} />
           </div>
 
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 w-[95%] max-w-2xl">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 w-[96%] max-w-3xl">
             <div className="hidden sm:block rounded-full bg-black/50 px-3 py-1 text-[11px] text-white/75 backdrop-blur-sm">
               {statusHint}
             </div>
@@ -388,9 +390,18 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPrayerBookOpen(true)}
-                className="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25"
+                className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/35 hover:bg-amber-500/30 text-amber-200 font-medium"
               >
                 {t.book}
+              </button>
+              <button
+                type="button"
+                onClick={() => setChantOpen((v) => !v)}
+                className={`px-2.5 py-1.5 rounded-xl font-medium transition ${
+                  chantOpen ? 'bg-amber-500 text-black' : 'bg-amber-500/20 border border-amber-400/35 hover:bg-amber-500/30 text-amber-200'
+                }`}
+              >
+                Chant
               </button>
               <button
                 type="button"
@@ -454,7 +465,7 @@ export default function App() {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-xs rounded-2xl bg-slate-900 border border-amber-400/25 p-4 text-white space-y-3 text-xs">
             <div className="text-amber-300 font-semibold">{t.activeCandleTitle}</div>
-            <p className="text-white/90 leading-relaxed">â€œ{viewingCandle.intention}â€</p>
+            <p className="text-white/90 leading-relaxed">Ã¢â‚¬Å“{viewingCandle.intention}Ã¢â‚¬Â</p>
             <div className="flex justify-end">
               <button
                 type="button"
@@ -522,7 +533,7 @@ export default function App() {
           <p className="text-white/80 italic">{t.beadsQuote}</p>
           <div className="flex items-center justify-between">
             <span>
-              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> â€¢ {t.roundsLabel}:{' '}
+              {t.beadsLabel}: <b>{rosary.beadsCompleted % 50}/50</b> Ã¢â‚¬Â¢ {t.roundsLabel}:{' '}
               <b>{rosary.rosariesCompleted}</b>
             </span>
             <button
@@ -545,6 +556,10 @@ export default function App() {
           setPrayerFrameOpen(true);
         }}
       />
+
+      <div className="fixed bottom-20 right-3 z-20">
+        <ChantPlayerPanel open={chantOpen} onClose={() => setChantOpen(false)} />
+      </div>
 
       <VoicePrayerFrame
         open={prayerFrameOpen}
