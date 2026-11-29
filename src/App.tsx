@@ -132,7 +132,7 @@ export default function App() {
   };
 
   const handleSelectSeat = (seat: SeatTarget) => {
-    setAvatarPos([7.0, 0, -3.6]);
+    setAvatarPos([5.7, 0, -4.8]);
     setPose('sitting');
     setStatusHint(`Row ${seat.rowIndex + 1} (${seat.side === 'left' ? 'L' : 'R'})`);
   };
@@ -195,7 +195,7 @@ export default function App() {
           <CandleStand
             candles={candles}
             onLightSlot={(slot) => {
-              setAvatarPos([7.0, 0, -3.6]);
+              setAvatarPos([5.7, 0, -4.8]);
               setPose('kneeling');
               setSelectedSlot(slot);
             }}
@@ -204,7 +204,7 @@ export default function App() {
           <ConfessionalBooth
             status={confessionalStatus}
             onEnterConfessional={() => {
-              setAvatarPos([7.0, 0, -3.6]);
+              setAvatarPos([5.7, 0, -4.8]);
               setPose('confessing');
               setConfessionalStatus('in_session');
               setConfessionalOpen(true);
