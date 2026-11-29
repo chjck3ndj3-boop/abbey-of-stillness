@@ -77,6 +77,7 @@ export default function App() {
   const [rosaryOpen, setRosaryOpen] = useState(false);
   const [rosary, setRosary] = useState(() => loadRosaryProgress());
   const [quietMode, setQuietMode] = useState(false);
+  const [sidePanelsOpen, setSidePanelsOpen] = useState(false);
   const [bellTriggerCount, setBellTriggerCount] = useState(0);
   const [mobileDrawer, setMobileDrawer] = useState<'sound' | 'hours' | 'circle' | null>(null);
 
@@ -340,53 +341,53 @@ export default function App() {
 
             {mobileDrawer === 'sound' && (
               <div className="sm:hidden">
-                <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />
+                {sidePanelsOpen && <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />}
               </div>
             )}
             {mobileDrawer === 'hours' && (
               <div className="md:hidden">
-                <LiturgySchedulePanel
+                {sidePanelsOpen && <LiturgySchedulePanel
                   activeSession={activeSession}
                   onStartSession={handleStartSession}
                   onStopSession={() => setActiveSession(null)}
-                />
+                />}
               </div>
             )}
             {mobileDrawer === 'circle' && (
               <div className="lg:hidden">
-                <PrayerCirclePanel
+                {sidePanelsOpen && <PrayerCirclePanel
                   circle={circle}
                   currentPose={pose}
                   currentMood={mood}
                   onCreateCircle={handleCreateCircle}
                   onUpdateSharedIntention={handleUpdateSharedIntention}
                   onLeaveCircle={handleLeaveCircle}
-                />
+                />}
               </div>
             )}
 
             <div className="hidden sm:block">
-              <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />
+              {sidePanelsOpen && <AudioMixer settings={audio} onChange={setAudio} bellTriggerCount={bellTriggerCount} />}
             </div>
 
             <div className="hidden lg:block">
-              <PrayerCirclePanel
+              {sidePanelsOpen && <PrayerCirclePanel
                 circle={circle}
                 currentPose={pose}
                 currentMood={mood}
                 onCreateCircle={handleCreateCircle}
                 onUpdateSharedIntention={handleUpdateSharedIntention}
                 onLeaveCircle={handleLeaveCircle}
-              />
+              />}
             </div>
           </div>
 
           <div className="hidden md:block absolute top-14 right-3 z-10">
-            <LiturgySchedulePanel
+            {sidePanelsOpen && <LiturgySchedulePanel
               activeSession={activeSession}
               onStartSession={handleStartSession}
               onStopSession={() => setActiveSession(null)}
-            />
+            />}
           </div>
 
           <div className="absolute bottom-24 left-3 z-10 sm:hidden">

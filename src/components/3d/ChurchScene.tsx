@@ -547,30 +547,6 @@ export function ChurchScene({ mood = 'morning', onSelectSeat }: ChurchSceneProps
           <boxGeometry args={[21.5, 0.04, 7.2]} />
           <meshStandardMaterial color="#8d6e53" roughness={0.78} />
         </mesh>
-        <mesh position={[-10.65, 2.6, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.35, 5.2, 7.2]} />
-          <meshStandardMaterial color="#e8dfd1" roughness={0.82} />
-        </mesh>
-        <mesh position={[10.65, 2.6, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.35, 5.2, 7.2]} />
-          <meshStandardMaterial color="#e8dfd1" roughness={0.82} />
-        </mesh>
-        <mesh position={[-8.2, 2.6, -3.5]} castShadow receiveShadow>
-          <boxGeometry args={[5.0, 5.2, 0.35]} />
-          <meshStandardMaterial color="#e8dfd1" roughness={0.82} />
-        </mesh>
-        <mesh position={[8.2, 2.6, -3.5]} castShadow receiveShadow>
-          <boxGeometry args={[5.0, 5.2, 0.35]} />
-          <meshStandardMaterial color="#e8dfd1" roughness={0.82} />
-        </mesh>
-        <mesh position={[-8.2, 2.6, 3.5]} castShadow receiveShadow>
-          <boxGeometry args={[5.0, 5.2, 0.35]} />
-          <meshStandardMaterial color="#e8dfd1" roughness={0.82} />
-        </mesh>
-        <mesh position={[8.2, 2.6, 3.5]} castShadow receiveShadow>
-          <boxGeometry args={[5.0, 5.2, 0.35]} />
-          <meshStandardMaterial color="#e8dfd1" roughness={0.82} />
-        </mesh>
       </group>
 <group position={[0, 0.45, -9.3]}>
         <mesh position={[0, 0.07, 0]} receiveShadow>
