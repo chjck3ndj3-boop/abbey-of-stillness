@@ -2,42 +2,12 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { AvatarPose } from '../../types/game';
-import { PEW_ROWS_Z } from '../../utils/pewSeats';
+import { stepWithCollision } from '../../utils/collision';
 
 interface PlayerAvatarProps {
   pose: AvatarPose;
   position: [number, number, number];
   onPositionChange?: (pos: [number, number, number]) => void;
-}
-
-const PILLARS_Z = [-6.2, -2.2, 1.8, 5.8];
-
-function collidesWithObstacle(x: number, z: number): boolean {
-  const playerRadius = 0.34;
-  if (z < -6.8 + playerRadius) return true;
-
-  for (const pz of PILLARS_Z) {
-    if (Math.abs(x - -5.6) < 0.42 + playerRadius && Math.abs(z - pz) < 0.42 + playerRadius) {
-      return true;
-    }
-    if (Math.abs(x - 5.6) < 0.42 + playerRadius && Math.abs(z - pz) < 0.42 + playerRadius) {
-      return true;
-    }
-  }
-
-  if (Math.abs(x - -6.35) < 0.55 + playerRadius && Math.abs(z - 3.8) < 0.85 + playerRadius) {
-    return true;
-  }
-
-  for (const rz of PEW_ROWS_Z) {
-    if (Math.abs(z - rz) < 0.48 + playerRadius) {
-      const inLeftPew = x > -5.05 - playerRadius && x < -1.55 + playerRadius;
-      const inRightPew = x > 1.55 - playerRadius && x < 5.05 + playerRadius;
-      if (inLeftPew || inRightPew) return true;
-    }
-  }
-
-  return false;
 }
 
 export function PlayerAvatar({ pose, position, onPositionChange }: PlayerAvatarProps) {
@@ -56,9 +26,15 @@ export function PlayerAvatar({ pose, position, onPositionChange }: PlayerAvatarP
   const posRef = useRef<[number, number, number]>(position);
 
   useEffect(() => {
+    const prev = posRef.current;
+    const dx = position[0] - prev[0];
+    const dz = position[2] - prev[2];
     posRef.current = position;
     if (rootRef.current) {
       rootRef.current.position.set(position[0], position[1], position[2]);
+      if (Math.hypot(dx, dz) > 0.001) {
+        rootRef.current.rotation.y = Math.atan2(dx, dz);
+      }
     }
   }, [position]);
 
@@ -94,7 +70,7 @@ export function PlayerAvatar({ pose, position, onPositionChange }: PlayerAvatarP
     }
 
     const t = clock.getElapsedTime();
-    let moving = false;
+    let moving = pose === 'walking';
 
     if (pose === 'idle' || pose === 'walking') {
       const speed = 2.6 * Math.min(delta, 0.05);
@@ -108,12 +84,7 @@ export function PlayerAvatar({ pose, position, onPositionChange }: PlayerAvatarP
       if (moveX !== 0 || moveZ !== 0) {
         const curX = rootRef.current.position.x;
         const curZ = rootRef.current.position.z;
-
-        const candX = THREE.MathUtils.clamp(curX + moveX, -6.4, 6.4);
-        const nextX = collidesWithObstacle(candX, curZ) ? curX : candX;
-
-        const candZ = THREE.MathUtils.clamp(curZ + moveZ, -6.5, 10.8);
-        const nextZ = collidesWithObstacle(nextX, candZ) ? curZ : candZ;
+        const [nextX, nextZ] = stepWithCollision(curX, curZ, moveX, moveZ);
 
         if (nextX !== curX || nextZ !== curZ) {
           moving = true;

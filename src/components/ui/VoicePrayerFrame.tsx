@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AppLang, LANG_SPEECH_LOCALE, TRANSLATIONS } from '../../i18n/translations';
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -25,6 +26,7 @@ type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
 interface VoicePrayerFrameProps {
   open: boolean;
+  lang: AppLang;
   initialText?: string;
   onClose: () => void;
   onOfferCandle: (intentionText: string) => void;
@@ -32,22 +34,23 @@ interface VoicePrayerFrameProps {
 
 export function VoicePrayerFrame({
   open,
+  lang,
   initialText = '',
   onClose,
   onOfferCandle,
 }: VoicePrayerFrameProps) {
+  const t = TRANSLATIONS[lang];
   const [prayerText, setPrayerText] = useState(initialText);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [voiceNotice, setVoiceNotice] = useState(
-    'Speak gently into your microphone or type your prayer below.'
-  );
+  const [customNotice, setCustomNotice] = useState<string | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
     setPrayerText(initialText);
-  }, [initialText]);
+    setCustomNotice(null);
+  }, [initialText, lang]);
 
   const stopListening = () => {
     if (recognitionRef.current) {
@@ -82,7 +85,6 @@ export function VoicePrayerFrame({
   const handleToggleVoiceInput = () => {
     if (listening) {
       stopListening();
-      setVoiceNotice('Voice capture paused.');
       return;
     }
 
@@ -93,13 +95,13 @@ export function VoicePrayerFrame({
     const RecognitionCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!RecognitionCtor) {
-      setVoiceNotice('Voice recognition is not supported in this browser; please type your prayer.');
+      setCustomNotice('Speech recognition unavailable in this browser; please type below.');
       return;
     }
 
     stopSpeaking();
     const recognition = new RecognitionCtor();
-    recognition.lang = 'en-US';
+    recognition.lang = LANG_SPEECH_LOCALE[lang];
     recognition.interimResults = true;
     recognition.continuous = false;
 
@@ -115,17 +117,16 @@ export function VoicePrayerFrame({
 
     recognition.onerror = () => {
       setListening(false);
-      setVoiceNotice('Microphone unavailable or permission denied. You can still type your prayer.');
+      setCustomNotice('Microphone unavailable. You can still write your prayer below.');
     };
 
     recognition.onend = () => {
       setListening(false);
-      setVoiceNotice('Voice capture finished.');
     };
 
     recognitionRef.current = recognition;
+    setCustomNotice(null);
     setListening(true);
-    setVoiceNotice('Listening softly... speak your prayer.');
     recognition.start();
   };
 
@@ -138,7 +139,7 @@ export function VoicePrayerFrame({
     }
     stopSpeaking();
     const utterance = new SpeechSynthesisUtterance(clean);
-    utterance.lang = 'en-US';
+    utterance.lang = LANG_SPEECH_LOCALE[lang];
     utterance.rate = 0.92;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
@@ -153,8 +154,8 @@ export function VoicePrayerFrame({
       <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/25 p-4 text-white space-y-3.5 text-xs shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
           <div>
-            <h3 className="text-sm font-semibold text-amber-300">Prayer Frame</h3>
-            <p className="text-[11px] text-white/60">{voiceNotice}</p>
+            <h3 className="text-sm font-semibold text-amber-300">{t.frameTitle}</h3>
+            <p className="text-[11px] text-white/60">{customNotice ?? t.frameHintDefault}</p>
           </div>
           <button
             type="button"
@@ -165,7 +166,7 @@ export function VoicePrayerFrame({
             }}
             className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/80"
           >
-            Close
+            {t.close}
           </button>
         </div>
 
@@ -179,7 +180,7 @@ export function VoicePrayerFrame({
                 : 'bg-white/15 hover:bg-white/25 text-amber-200'
             }`}
           >
-            {listening ? 'Stop Speaking' : 'Speak Prayer (Voice)'}
+            {listening ? t.stopSpeaking : t.speakPrayer}
           </button>
 
           <button
@@ -188,7 +189,7 @@ export function VoicePrayerFrame({
             disabled={!prayerText.trim()}
             className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white"
           >
-            {speaking ? 'Stop Playback' : 'Listen Back'}
+            {speaking ? t.stopPlayback : t.listenBack}
           </button>
         </div>
 
@@ -197,7 +198,7 @@ export function VoicePrayerFrame({
           maxLength={240}
           value={prayerText}
           onChange={(e) => setPrayerText(e.target.value)}
-          placeholder="Speak your prayer aloud or write what you wish to hold in stillness..."
+          placeholder={t.framePlaceholder}
           className="w-full rounded-xl bg-white/10 border border-white/10 p-2.5 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-amber-400/50"
         />
 
@@ -211,7 +212,7 @@ export function VoicePrayerFrame({
             }}
             className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/75"
           >
-            Clear
+            {t.clear}
           </button>
 
           <div className="flex gap-2">
@@ -224,7 +225,7 @@ export function VoicePrayerFrame({
               }}
               className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white"
             >
-              Hold Silently
+              {t.holdSilently}
             </button>
             <button
               type="button"
@@ -235,7 +236,7 @@ export function VoicePrayerFrame({
               }}
               className="px-3 py-1.5 rounded-lg bg-amber-500 text-black font-semibold hover:bg-amber-400"
             >
-              Offer with Candle
+              {t.offerWithCandle}
             </button>
           </div>
         </div>

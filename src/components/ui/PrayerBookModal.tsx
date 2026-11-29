@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import { PRAYER_BOOK_ENTRIES, PrayerBookEntry } from '../../services/prayerBookService';
+import { AppLang, LANG_SPEECH_LOCALE, TRANSLATIONS } from '../../i18n/translations';
 
 interface PrayerBookModalProps {
   open: boolean;
+  lang: AppLang;
   onClose: () => void;
   onUsePrayerInFrame: (text: string) => void;
 }
 
 export function PrayerBookModal({
   open,
+  lang,
   onClose,
   onUsePrayerInFrame,
 }: PrayerBookModalProps) {
+  const t = TRANSLATIONS[lang];
   const [selectedId, setSelectedId] = useState<string>(PRAYER_BOOK_ENTRIES[0].id);
   const [speaking, setSpeaking] = useState(false);
 
@@ -38,7 +42,7 @@ export function PrayerBookModal({
     }
     stopSpeech();
     const utterance = new SpeechSynthesisUtterance(`${entry.title}. ${entry.passage}. ${entry.prayer}`);
-    utterance.lang = 'en-US';
+    utterance.lang = LANG_SPEECH_LOCALE[lang];
     utterance.rate = 0.9;
     utterance.pitch = 0.96;
     utterance.onend = () => setSpeaking(false);
@@ -54,8 +58,8 @@ export function PrayerBookModal({
       <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-white/15 p-4 text-white space-y-3.5 text-xs shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
           <div>
-            <h3 className="text-sm font-semibold text-amber-300">Prayer & Scripture Book</h3>
-            <p className="text-[11px] text-white/60">Quiet readings for seated or kneeling stillness</p>
+            <h3 className="text-sm font-semibold text-amber-300">{t.bookTitle}</h3>
+            <p className="text-[11px] text-white/60">{t.bookSubtitle}</p>
           </div>
           <button
             type="button"
@@ -65,7 +69,7 @@ export function PrayerBookModal({
             }}
             className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/80"
           >
-            Close
+            {t.close}
           </button>
         </div>
 
@@ -101,7 +105,7 @@ export function PrayerBookModal({
             onClick={handleToggleSpeak}
             className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-medium"
           >
-            {speaking ? 'Stop Voice Reading' : 'Read Aloud'}
+            {speaking ? t.stopReading : t.readAloud}
           </button>
 
           <button
@@ -113,7 +117,7 @@ export function PrayerBookModal({
             }}
             className="px-3 py-1.5 rounded-xl bg-amber-500 text-black font-semibold hover:bg-amber-400"
           >
-            Open in Prayer Frame
+            {t.openInPrayerFrame}
           </button>
         </div>
       </div>
