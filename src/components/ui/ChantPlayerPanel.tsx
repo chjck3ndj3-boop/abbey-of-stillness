@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SACRED_CHANT_TRACKS, SacredChantTrack } from '../../services/chantService';
+import { SACRED_CHANT_TRACKS, SacredTrack, TrackKind } from '../../services/chantService';
 
 interface ChantPlayerPanelProps {
   open: boolean;
@@ -7,9 +7,11 @@ interface ChantPlayerPanelProps {
 }
 
 export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
-  const [selectedId, setSelectedId] = useState<string>(SACRED_CHANT_TRACKS[0].id);
+  const [filterKind, setFilterKind] = useState<'all' | TrackKind>('all');
+  const [selectedId, setSelectedId] = useState<string>(SACRED_CHANT_TRACKS[1].id);
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.75);
+  const [continuousMode, setContinuousMode] = useState(true);
+  const [volume, setVolume] = useState(0.8);
   const [noteStep, setNoteStep] = useState(0);
 
   const ctxRef = useRef<AudioContext | null>(null);
@@ -17,10 +19,15 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
   const droneOscRef = useRef<OscillatorNode | null>(null);
   const stepIdxRef = useRef(0);
 
-  const track: SacredChantTrack =
+  const visibleTracks =
+    filterKind === 'all'
+      ? SACRED_CHANT_TRACKS
+      : SACRED_CHANT_TRACKS.filter((t) => t.kind === filterKind);
+
+  const track: SacredTrack =
     SACRED_CHANT_TRACKS.find((item) => item.id === selectedId) ?? SACRED_CHANT_TRACKS[0];
 
-  const stopEngine = useCallback(() => {
+  const stopDrone = useCallback(() => {
     if (droneOscRef.current) {
       try {
         droneOscRef.current.stop();
@@ -40,10 +47,33 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
           window.AudioContext ||
           (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AudioCtx) return null;
+
         const ctx = new AudioCtx();
         const master = ctx.createGain();
-        master.gain.value = volume * 0.45;
+        master.gain.value = volume * 0.5;
+
+        // Hiệu ứng ngân vang không gian thánh đường (stereo echo/reverb nhẹ)
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.value = 0.28;
+
+        const feedback = ctx.createGain();
+        feedback.gain.value = 0.34;
+
+        const reverbFilter = ctx.createBiquadFilter();
+        reverbFilter.type = 'lowpass';
+        reverbFilter.frequency.value = 1450;
+
+        const wetGain = ctx.createGain();
+        wetGain.gain.value = 0.36;
+
         master.connect(ctx.destination);
+        master.connect(delay);
+        delay.connect(reverbFilter);
+        reverbFilter.connect(feedback);
+        feedback.connect(delay);
+        reverbFilter.connect(wetGain);
+        wetGain.connect(ctx.destination);
+
         ctxRef.current = ctx;
         masterGainRef.current = master;
       }
@@ -53,21 +83,21 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
         void ctx.resume();
       }
 
-      stopEngine();
+      stopDrone();
 
-      // Nền trầm (Ison / Drone) giữ hơi tụng liên tục
+      // Nền trầm ấm duy trì hơi thở không gian
       if (masterGainRef.current) {
         const droneOsc = ctx.createOscillator();
         const droneFilter = ctx.createBiquadFilter();
         const droneGain = ctx.createGain();
 
-        droneOsc.type = 'sawtooth';
+        droneOsc.type = 'triangle';
         droneOsc.frequency.setValueAtTime(droneFreq, ctx.currentTime);
 
         droneFilter.type = 'lowpass';
-        droneFilter.frequency.setValueAtTime(320, ctx.currentTime);
+        droneFilter.frequency.setValueAtTime(340, ctx.currentTime);
 
-        droneGain.gain.setValueAtTime(0.16, ctx.currentTime);
+        droneGain.gain.setValueAtTime(0.14, ctx.currentTime);
 
         droneOsc.connect(droneFilter);
         droneFilter.connect(droneGain);
@@ -78,51 +108,61 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
 
       return ctx;
     },
-    [stopEngine, volume]
+    [stopDrone, volume]
   );
 
-  // Phát từng nốt giai điệu kinh tụng qua bộ lọc Formant nguyên âm "Ô / A"
-  const singChantNote = useCallback(
-    (freq: number, durationMs: number) => {
+  // Phát nốt giai điệu + bè hòa âm sống động với độ ngân dài
+  const singPhraseStep = useCallback(
+    (melodyFreq: number, harmonyFreq: number, durationMs: number, stepIndex: number) => {
       const ctx = ctxRef.current;
       const master = masterGainRef.current;
       if (!ctx || !master) return;
 
       const now = ctx.currentTime;
-      const dur = Math.max(0.9, durationMs / 1000);
+      // Kéo dài nốt ngân để câu nhạc liền mạch, sống động hơn
+      const dur = Math.max(1.5, (durationMs * 1.45) / 1000);
 
-      // 2 giọng bè hơi lệch tần số nhẹ (chorus) tạo cảm giác nhiều người cùng tụng
-      const detunes = [-5, 5];
-      detunes.forEach((detune) => {
+      const voices = [
+        { freq: melodyFreq, type: 'sawtooth' as OscillatorType, gainPeak: 0.28, detune: -4, filterHz: 680 + (stepIndex % 4) * 110 },
+        { freq: melodyFreq, type: 'sine' as OscillatorType, gainPeak: 0.22, detune: 4, filterHz: 950 },
+        { freq: harmonyFreq, type: 'triangle' as OscillatorType, gainPeak: 0.18, detune: 0, filterHz: 560 },
+      ];
+
+      voices.forEach(({ freq, type, gainPeak, detune, filterHz }) => {
         const osc = ctx.createOscillator();
-        const formant1 = ctx.createBiquadFilter();
-        const formant2 = ctx.createBiquadFilter();
-        const noteGain = ctx.createGain();
+        const formant = ctx.createBiquadFilter();
+        const voiceGain = ctx.createGain();
 
-        osc.type = 'sawtooth';
+        // LFO rung nhẹ tạo sự ấm áp, có hồn như giọng hát/nhạc cụ sống
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(4.2, now);
+        lfoGain.gain.setValueAtTime(2.2, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.detune);
+
+        osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
         osc.detune.setValueAtTime(detune, now);
 
-        // Bộ lọc nguyên âm trầm ấm của ca đoàn
-        formant1.type = 'bandpass';
-        formant1.frequency.setValueAtTime(480, now);
-        formant1.Q.setValueAtTime(2.6, now);
+        formant.type = 'bandpass';
+        formant.frequency.setValueAtTime(filterHz, now);
+        formant.Q.setValueAtTime(1.8, now);
 
-        formant2.type = 'lowpass';
-        formant2.frequency.setValueAtTime(920, now);
+        voiceGain.gain.setValueAtTime(0.0001, now);
+        voiceGain.gain.linearRampToValueAtTime(gainPeak, now + 0.35);
+        voiceGain.gain.setValueAtTime(gainPeak * 0.85, now + dur * 0.65);
+        voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-        noteGain.gain.setValueAtTime(0.0001, now);
-        noteGain.gain.linearRampToValueAtTime(0.32, now + 0.25);
-        noteGain.gain.setValueAtTime(0.28, now + dur * 0.65);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.15);
-
-        osc.connect(formant1);
-        formant1.connect(formant2);
-        formant2.connect(noteGain);
-        noteGain.connect(master);
+        osc.connect(formant);
+        formant.connect(voiceGain);
+        voiceGain.connect(master);
 
         osc.start(now);
-        osc.stop(now + dur * 1.2);
+        lfo.start(now);
+        osc.stop(now + dur + 0.08);
+        lfo.stop(now + dur + 0.08);
       });
     },
     []
@@ -131,7 +171,7 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
   useEffect(() => {
     if (masterGainRef.current && ctxRef.current) {
       masterGainRef.current.gain.setTargetAtTime(
-        playing ? volume * 0.45 : 0.0001,
+        playing ? volume * 0.5 : 0.0001,
         ctxRef.current.currentTime,
         0.06
       );
@@ -140,41 +180,54 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
 
   useEffect(() => {
     if (!playing) {
-      stopEngine();
+      stopDrone();
       return;
     }
 
     ensureEngine(track.droneHz);
     stepIdxRef.current = 0;
     setNoteStep(0);
-    singChantNote(track.melodyHz[0], track.stepMs);
+    singPhraseStep(track.melodyHz[0], track.harmonyHz[0], track.stepMs, 0);
 
     const timer = window.setInterval(() => {
-      stepIdxRef.current = (stepIdxRef.current + 1) % track.melodyHz.length;
-      setNoteStep(stepIdxRef.current);
-      singChantNote(track.melodyHz[stepIdxRef.current], track.stepMs);
+      const nextStep = stepIdxRef.current + 1;
+      if (nextStep >= track.melodyHz.length) {
+        if (continuousMode) {
+          stepIdxRef.current = 0;
+          setNoteStep(0);
+          singPhraseStep(track.melodyHz[0], track.harmonyHz[0], track.stepMs, 0);
+        } else {
+          setPlaying(false);
+        }
+        return;
+      }
+
+      stepIdxRef.current = nextStep;
+      setNoteStep(nextStep);
+      const harm = track.harmonyHz[nextStep % track.harmonyHz.length];
+      singPhraseStep(track.melodyHz[nextStep], harm, track.stepMs, nextStep);
     }, track.stepMs);
 
     return () => {
       window.clearInterval(timer);
-      stopEngine();
+      stopDrone();
     };
-  }, [playing, track, ensureEngine, singChantNote, stopEngine]);
+  }, [playing, continuousMode, track, ensureEngine, singPhraseStep, stopDrone]);
 
   useEffect(() => {
     return () => {
-      stopEngine();
+      stopDrone();
       if (ctxRef.current) {
         void ctxRef.current.close();
         ctxRef.current = null;
       }
     };
-  }, [stopEngine]);
+  }, [stopDrone]);
 
   if (!open) return null;
 
   return (
-    <div className="rounded-xl bg-black/80 border border-amber-400/35 p-3.5 text-white backdrop-blur-md text-xs w-76 max-w-[92vw] space-y-2.5 shadow-2xl">
+    <div className="rounded-xl bg-black/85 border border-amber-400/35 p-3.5 text-white backdrop-blur-md text-xs w-80 max-w-[92vw] space-y-2.5 shadow-2xl">
       <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
         <span className="font-semibold text-amber-300">Kinh Nhạc & Thánh Ca</span>
         <button
@@ -189,8 +242,32 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
         </button>
       </div>
 
-      <div className="space-y-1.5">
-        {SACRED_CHANT_TRACKS.map((item) => {
+      {/* Bộ lọc chọn nhanh: Tất cả / Thánh ca / Kinh nhạc */}
+      <div className="flex items-center gap-1">
+        {(
+          [
+            { id: 'all', label: 'Tất cả' },
+            { id: 'hymn', label: 'Thánh ca' },
+            { id: 'chant', label: 'Kinh nhạc' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilterKind(tab.id)}
+            className={`flex-1 rounded-lg py-1 text-[11px] font-medium transition ${
+              filterKind === tab.id
+                ? 'bg-amber-500/30 border border-amber-400/60 text-amber-200'
+                : 'bg-white/5 text-white/70 hover:bg-white/10'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+        {visibleTracks.map((item) => {
           const active = item.id === track.id;
           return (
             <button
@@ -206,23 +283,41 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
                   : 'bg-white/5 hover:bg-white/10 text-white/85'
               }`}
             >
-              <div className="font-medium text-[11px]">{item.title}</div>
-              <div className="text-[10px] text-white/60">{item.subtitle}</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-[11px]">{item.title}</span>
+                <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-white/10 text-amber-300 shrink-0">
+                  {item.kind === 'hymn' ? 'Thánh ca' : 'Kinh nhạc'}
+                </span>
+              </div>
+              <div className="text-[10px] text-white/60 mt-0.5">{item.subtitle}</div>
             </button>
           );
         })}
       </div>
 
+      {/* Chế độ phát dài liên tục */}
+      <label className="flex items-center justify-between rounded-lg bg-white/5 px-2.5 py-1.5 text-[11px] cursor-pointer">
+        <span className="text-white/85">Chế độ phát dài liên tục (Lặp chuỗi)</span>
+        <input
+          type="checkbox"
+          checked={continuousMode}
+          onChange={(e) => setContinuousMode(e.target.checked)}
+          className="accent-amber-400 cursor-pointer"
+        />
+      </label>
+
       {playing && (
         <div className="flex items-center justify-between rounded-lg bg-amber-500/10 border border-amber-400/20 px-2.5 py-1.5 text-[11px] text-amber-200">
-          <span>Đang tụng ngân nga...</span>
-          <span>Nhịp {noteStep + 1}/{track.melodyHz.length}</span>
+          <span>Đang ngân vang ({track.kind === 'hymn' ? 'Thánh ca' : 'Kinh nhạc'})...</span>
+          <span>
+            Nhịp {noteStep + 1}/{track.melodyHz.length}
+          </span>
         </div>
       )}
 
       <label className="block space-y-1 pt-0.5">
         <div className="flex justify-between text-[11px] text-white/75">
-          <span>Âm lượng Kinh Nhạc</span>
+          <span>Âm lượng</span>
           <span>{Math.round(volume * 100)}%</span>
         </div>
         <input
@@ -245,7 +340,7 @@ export function ChantPlayerPanel({ open, onClose }: ChantPlayerPanelProps) {
             : 'bg-amber-500 hover:bg-amber-400 text-black'
         }`}
       >
-        {playing ? 'Dừng Kinh Nhạc' : 'Phát Kinh Nhạc'}
+        {playing ? 'Dừng Phát' : 'Phát Dài Kinh Nhạc & Thánh Ca'}
       </button>
     </div>
   );
