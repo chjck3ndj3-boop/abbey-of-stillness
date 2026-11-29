@@ -54,7 +54,7 @@ export function VoicePrayerFrame({
       try {
         recognitionRef.current.stop();
       } catch {
-        // Ignore if already stopped
+        // Bỏ qua nếu đã dừng
       }
       recognitionRef.current = null;
     }
