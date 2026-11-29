@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState , useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import {
   AudioSettings,
@@ -173,13 +173,25 @@ export default function App() {
     }
     handleSelectSeat(nearest);
   };
+  const walkIdleTimerRef = useRef<number | null>(null);
 
-  const handleTouchMove = (dx: number, dz: number) => {
+  const triggerWalkStep = (dx: number, dz: number) => {
+    if (dx === 0 && dz === 0) return;
     setPose('walking');
     setAvatarPos(([x, y, z]) => {
       const [nextX, nextZ] = stepWithCollision(x, z, dx, dz);
       return [nextX, y, nextZ];
     });
+    if (walkIdleTimerRef.current !== null) {
+      window.clearTimeout(walkIdleTimerRef.current);
+    }
+    walkIdleTimerRef.current = window.setTimeout(() => {
+      setPose((curr) => (curr === 'walking' ? 'idle' : curr));
+    }, 240);
+  };
+
+  const handleTouchMove = (dx: number, dz: number) => {
+    triggerWalkStep(dx, dz);
   };
 
   const handleBeadStep = () => {
@@ -210,24 +222,40 @@ export default function App() {
   };
 
   const dailyReflection = (() => {
-    const viQuotes = [
-      'H\u00e3y d\u1eebng l\u1ea1i m\u1ed9t nh\u1ecbp th\u1edf, \u0111\u1ec3 s\u1ef1 t\u0129nh l\u1eb7ng l\u1eafng \u0111\u1ecdng l\u1ea1i.',
-      'M\u1ed9t ng\u1ecdn n\u1ebfn nh\u1ecf c\u0169ng s\u01b0\u1edfi \u1ea5m c\u1ea3 m\u1ed9t g\u00f3c t\u00e2m h\u1ed3n.',
-      'Bu\u1ed5ng b\u1ecf \u0111i v\u1ed9i v\u00e3, gi\u1eef l\u1ea1i m\u1ed9t l\u1eddi bi\u1ebft \u01a1n cho h\u00f4m nay.',
-      'B\u00ecnh an b\u1eaft \u0111\u1ea7u khi ta b\u00e1t nh\u1ecbp l\u1ea1i v\u1edbi ch\u00ednh m\u00ecnh.',
-      'Gi\u1eefa \u1ed3n \u00e3 th\u01b0\u1eddng nh\u1eadt, \u0111\u00f4i khi ch\u1ec9 c\u1ea7n ng\u1ed3i y\u00ean m\u00e3i.',
-    ];
-    const enQuotes = [
-      'Take a slow breath and let quietness settle within.',
-      'Even a small candle warms a quiet corner of the heart.',
-      'Lay down the rush and hold onto one word of gratitude today.',
-      'Peace begins the moment we return to our own stillness.',
-      'Amidst daily noise, sometimes it is enough simply to sit in peace.',
-    ];
+    const quotes: Record<AppLang, string[]> = {
+      vi: [
+        'H\u00e3y d\u1eebng l\u1ea1i m\u1ed9t nh\u1ecbp th\u1edf, \u0111\u1ec3 s\u1ef1 t\u0129nh l\u1eb7ng l\u1eafng \u0111\u1ecdng l\u1ea1i.',
+        'M\u1ed9t ng\u1ecdn n\u1ebfn nh\u1ecf c\u0169ng s\u01b0\u1edfi \u1ea5m c\u1ea3 m\u1ed9t g\u00f3c t\u00e2m h\u1ed3n.',
+        'Bu\u1ed5ng b\u1ecf \u0111i v\u1ed9i v\u00e3, gi\u1eef l\u1ea1i m\u1ed9t l\u1eddi bi\u1ebft \u01a1n cho h\u00f4m nay.',
+        'B\u00ecnh an b\u1eaft \u0111\u1ea7u khi ta b\u00e1t nh\u1ecbp l\u1ea1i v\u1edbi ch\u00ednh m\u00ecnh.',
+        'Gi\u1eefa \u1ed3n \u00e3 th\u01b0\u1eddng nh\u1eadt, \u0111\u00f4i khi ch\u1ec9 c\u1ea7n ng\u1ed3i y\u00ean m\u00e3i.',
+      ],
+      en: [
+        'Take a slow breath and let quietness settle within.',
+        'Even a small candle warms a quiet corner of the heart.',
+        'Lay down the rush and hold onto one word of gratitude today.',
+        'Peace begins the moment we return to our own stillness.',
+        'Amidst daily noise, sometimes it is enough simply to sit in peace.',
+      ],
+      es: [
+        'Toma una respiraci\u00f3n lenta y deja que la quietud se asiente en ti.',
+        'Incluso una peque\u00f1a vela calienta un rinc\u00f3n tranquilo del coraz\u00f3n.',
+        'Deja la prisa y af\u00e9rrate a una palabra de gratitud hoy.',
+        'La paz comienza cuando volvemos a nuestra propia quietud.',
+        'Entre el ruido diario, a veces basta con sentarse en paz.',
+      ],
+      fr: [
+        'Prenez une respiration lente et laissez le calme s\'installer en vous.',
+        'M\u00eame une petite bougie r\u00e9chauffe un coin tranquille du c\u0153ur.',
+        'Laissez la h\u00e2te de c\u00f4t\u00e9 et gardez un mot de gratitude pour aujourd\'hui.',
+        'La paix commence au moment o\u00f9 nous retrouvons notre propre silence.',
+        'Au milieu du bruit quotidien, il suffit parfois de s\'asseoir en paix.',
+      ],
+    };
     const now = new Date();
     const startOfYear = new Date(now.getFullYear(), 0, 0);
     const dayOfYear = Math.floor((now.getTime() - startOfYear.getTime()) / 86400000);
-    const list = lang === 'vi' ? viQuotes : enQuotes;
+    const list = quotes[lang];
     return list[Math.abs(dayOfYear) % list.length];
   })();
 

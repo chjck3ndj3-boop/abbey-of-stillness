@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AudioSettings } from '../../types/game';
+import { TRANSLATIONS, AppLang } from '../../i18n/translations';
 
 interface AudioMixerProps {
-  lang?: 'vi' | 'en' | 'es' | 'fr';
+  lang?: AppLang;
   settings: AudioSettings;
   onChange: (next: AudioSettings) => void;
   bellTriggerCount?: number;
@@ -10,6 +11,7 @@ interface AudioMixerProps {
 
 export function AudioMixer({
   lang = 'vi', settings, onChange, bellTriggerCount = 0 }: AudioMixerProps) {
+  const t = TRANSLATIONS[lang];
   const ctxRef = useRef<AudioContext | null>(null);
   const organGainRef = useRef<GainNode | null>(null);
   const rainGainRef = useRef<GainNode | null>(null);
@@ -188,28 +190,28 @@ export function AudioMixer({
   return (
     <div className="rounded-xl bg-black/65 border border-white/10 p-3 text-white backdrop-blur-md text-xs w-64 max-w-full space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-amber-300">{lang === 'vi' ? '\u00c2m Thanh & Chu\u00f4ng' : 'Ambient & Bell'}</span>
+        <span className="font-semibold text-amber-300">{t.ambientBell}</span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => playBellChime(true)}
             className="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-semibold hover:bg-amber-400 active:scale-95 transition"
           >
-            Ring Bell
+            {t.ringBell}
           </button>
           <button
             type="button"
             onClick={handleToggleMute}
             className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white/90"
           >
-            {settings.muted ? 'Unmute' : 'Mute'}
+            {settings.muted ? t.unmute : t.mute}
           </button>
         </div>
       </div>
 
       <label className="block space-y-1">
         <div className="flex justify-between text-[11px] text-white/80">
-          <span>{lang === 'vi' ? 'Chu\u00f4ng Th\u00e1nh \u0110\u01b0\u1eddng' : 'Sanctuary Bell'}</span>
+          <span>{t.sanctuaryBell}</span>
           <span>{Math.round(settings.bellVolume * 100)}%</span>
         </div>
         <input
@@ -228,7 +230,7 @@ export function AudioMixer({
 
       <label className="block space-y-1">
         <div className="flex justify-between text-[11px] text-white/80">
-          <span>{lang === 'vi' ? '\u0110\u00e0n Organ N\u1ec1n' : 'Organ Pad'}</span>
+          <span>{t.organPad}</span>
           <span>{Math.round(settings.organVolume * 100)}%</span>
         </div>
         <input
@@ -247,7 +249,7 @@ export function AudioMixer({
 
       <label className="block space-y-1">
         <div className="flex justify-between text-[11px] text-white/80">
-          <span>{lang === 'vi' ? 'M\u01b0a Nh\u1eb9' : 'Soft Rain'}</span>
+          <span>{t.softRain}</span>
           <span>{Math.round(settings.rainVolume * 100)}%</span>
         </div>
         <input

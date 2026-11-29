@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { LiturgySession } from '../../types/game';
 import { LITURGY_SESSIONS } from '../../services/liturgyService';
+import { TRANSLATIONS, AppLang } from '../../i18n/translations';
 
 interface LiturgySchedulePanelProps {
-  lang?: 'vi' | 'en' | 'es' | 'fr';
+  lang?: AppLang;
   activeSession: LiturgySession | null;
   onStartSession: (session: LiturgySession) => void;
   onStopSession: () => void;
@@ -15,6 +16,7 @@ export function LiturgySchedulePanel({
   onStartSession,
   onStopSession,
 }: LiturgySchedulePanelProps) {
+  const t = TRANSLATIONS[lang];
   const [stageIndex, setStageIndex] = useState(0);
 
   useEffect(() => {
@@ -33,14 +35,14 @@ export function LiturgySchedulePanel({
   return (
     <div className="rounded-xl bg-black/60 p-3 text-white backdrop-blur-md text-xs w-72 max-w-full space-y-2.5">
       <div className="flex items-center justify-between font-semibold">
-        <span>{lang === 'vi' ? 'C\u00e1c Gi\u1edd Kinh Trong Ng\u00e0y' : 'Daily Hours'}</span>
+        <span>{t.dailyHours}</span>
         {activeSession && (
           <button
             type="button"
             onClick={onStopSession}
             className="px-2 py-0.5 rounded bg-amber-500/30 hover:bg-amber-500/45 text-amber-200"
           >
-            Leave
+            {t.leave}
           </button>
         )}
       </div>
@@ -49,7 +51,7 @@ export function LiturgySchedulePanel({
         <div className="rounded-lg bg-white/10 p-2.5 space-y-1.5">
           <div className="text-amber-300 font-medium">{activeSession.title}</div>
           <div className="text-white/75 text-[11px]">
-            Step {stageIndex + 1}/{activeSession.stages.length}:{' '}
+            {t.step} {stageIndex + 1}/{activeSession.stages.length}:{' '}
             <span className="text-white font-medium">{activeSession.stages[stageIndex]}</span>
           </div>
           <div className="flex gap-1 pt-1">
@@ -74,7 +76,7 @@ export function LiturgySchedulePanel({
             >
               <div className="flex justify-between items-center font-medium">
                 <span>{session.title}</span>
-                <span className="text-[10px] text-amber-200/85">{session.durationMinutes} min</span>
+                <span className="text-[10px] text-amber-200/85">{session.durationMinutes} {t.min}</span>
               </div>
               <div className="text-[11px] text-white/70 line-clamp-1">{session.subtitle}</div>
             </button>

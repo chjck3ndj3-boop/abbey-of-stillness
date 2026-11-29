@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { AvatarPose, LightingMood } from '../../types/game';
 import { PrayerCircle } from '../../types/circle';
+import { TRANSLATIONS, AppLang } from '../../i18n/translations';
 
 interface PrayerCirclePanelProps {
-  lang?: 'vi' | 'en' | 'es' | 'fr';
+  lang?: AppLang;
   circle: PrayerCircle | null;
   currentPose: AvatarPose;
   currentMood: LightingMood;
@@ -21,6 +22,7 @@ export function PrayerCirclePanel({
   onUpdateSharedIntention,
   onLeaveCircle,
 }: PrayerCirclePanelProps) {
+  const t = TRANSLATIONS[lang];
   const [code, setCode] = useState('FAMILY-01');
   const [label, setLabel] = useState('Family & Friends Stillness');
   const [hostName, setHostName] = useState('Pilgrim');

@@ -99,6 +99,33 @@ export interface UIStrings {
   webglFallbackTitle: string;
   webglFallbackDesc: string;
   reloadSanctuary: string;
+  // AudioMixer
+  ambientBell: string;
+  sanctuaryBell: string;
+  ringBell: string;
+  unmute: string;
+  mute: string;
+  organPad: string;
+  softRain: string;
+  // LiturgySchedulePanel
+  dailyHours: string;
+  leave: string;
+  step: string;
+  min: string;
+  // PrayerCirclePanel
+  privateSpaceTitle: string;
+  privateSpaceDesc: string;
+  circleNamePlaceholder: string;
+  roomCode: string;
+  yourName: string;
+  openPrivateCorner: string;
+  gatheredCircle: string;
+  you: string;
+  sharedCircleIntention: string;
+  sharedPrayerPlaceholder: string;
+  saveSharedIntention: string;
+  code: string;
+  moodLabel: string;
 }
 
 export const TRANSLATIONS: Record<AppLang, UIStrings> = {
@@ -161,6 +188,33 @@ export const TRANSLATIONS: Record<AppLang, UIStrings> = {
     webglFallbackTitle: '3D Sanctuary Paused',
     webglFallbackDesc: 'Graphics context was interrupted on this device. Tap below to restore the chapel.',
     reloadSanctuary: 'Restore Sanctuary',
+    // AudioMixer
+    ambientBell: 'Ambient & Bell',
+    sanctuaryBell: 'Sanctuary Bell',
+    ringBell: 'Ring Bell',
+    unmute: 'Unmute',
+    mute: 'Mute',
+    organPad: 'Organ Pad',
+    softRain: 'Soft Rain',
+    // LiturgySchedulePanel
+    dailyHours: 'Daily Hours',
+    leave: 'Leave',
+    step: 'Step',
+    min: 'min',
+    // PrayerCirclePanel
+    privateSpaceTitle: 'Private Family / Friends Space',
+    privateSpaceDesc: 'Reserve a calm corner for family or friends to sit, kneel, and pray together in quietness.',
+    circleNamePlaceholder: 'Circle name (e.g., Family Evening)',
+    roomCode: 'Room code',
+    yourName: 'Your name',
+    openPrivateCorner: 'Open Private Corner',
+    gatheredCircle: 'Gathered Circle',
+    you: 'You',
+    sharedCircleIntention: 'Shared Circle Intention',
+    sharedPrayerPlaceholder: 'Shared prayer for family or friends...',
+    saveSharedIntention: 'Save Shared Intention',
+    code: 'Code',
+    moodLabel: 'Mood',
   },
   vi: {
     morning: 'Sáng',
@@ -221,6 +275,33 @@ export const TRANSLATIONS: Record<AppLang, UIStrings> = {
     webglFallbackTitle: 'Khung cảnh 3D tạm dừng',
     webglFallbackDesc: 'Bộ nhớ đồ họa trên thiết bị vừa bị ngắt. Chạm nút bên dưới để mở lại không gian.',
     reloadSanctuary: 'Mở lại không gian',
+    // AudioMixer
+    ambientBell: 'Âm Thanh & Chuông',
+    sanctuaryBell: 'Chuông Thánh Đường',
+    ringBell: 'Gõ Chuông',
+    unmute: 'Bật âm',
+    mute: 'Tắt âm',
+    organPad: 'Đàn Organ Nền',
+    softRain: 'Mưa Nhẹ',
+    // LiturgySchedulePanel
+    dailyHours: 'Các Giờ Kinh Trong Ngày',
+    leave: 'Rời khỏi',
+    step: 'Bước',
+    min: 'phút',
+    // PrayerCirclePanel
+    privateSpaceTitle: 'Góc Riêng Tư Gia Đình & Bạn Bè',
+    privateSpaceDesc: 'Dành một góc yên ường cho gia đình hoặc bạn bè cùng ngồi, quỳ và nguyện trong sự tĩnh lặng.',
+    circleNamePlaceholder: 'Tên góc tinh nguyện (vd: Tối gia đình)',
+    roomCode: 'Mã phòng',
+    yourName: 'Tên của bạn',
+    openPrivateCorner: 'Mở Góc Riêng Tư',
+    gatheredCircle: 'Nhóm Đã Hội Ngộ',
+    you: 'Bạn',
+    sharedCircleIntention: 'Ý Nguyện Chung Của Nhóm',
+    sharedPrayerPlaceholder: 'Lời nguyện chung cho gia đình hoặc bạn bè...',
+    saveSharedIntention: 'Lưu Ý Nguyện Chung',
+    code: 'Mã',
+    moodLabel: 'Không khí',
   },
   es: {
     morning: 'Mañana',
@@ -281,6 +362,33 @@ export const TRANSLATIONS: Record<AppLang, UIStrings> = {
     webglFallbackTitle: 'Santuario 3D en pausa',
     webglFallbackDesc: 'Se interrumpió el contexto gráfico en este dispositivo. Toca abajo para restaurarlo.',
     reloadSanctuary: 'Restaurar santuario',
+    // AudioMixer
+    ambientBell: 'Ambiente y Campana',
+    sanctuaryBell: 'Campana del Santuario',
+    ringBell: 'Tocar Campana',
+    unmute: 'Activar sonido',
+    mute: 'Silenciar',
+    organPad: 'Fondo de Órgano',
+    softRain: 'Lluvia Suave',
+    // LiturgySchedulePanel
+    dailyHours: 'Horas Diarias',
+    leave: 'Salir',
+    step: 'Paso',
+    min: 'min',
+    // PrayerCirclePanel
+    privateSpaceTitle: 'Espacio Privado Familiar / Amigos',
+    privateSpaceDesc: 'Reserva un rincón tranquilo para que la familia o amigos se sienten, se arrodillen y recen juntos en silencio.',
+    circleNamePlaceholder: 'Nombre del círculo (ej: Noche Familiar)',
+    roomCode: 'Código de sala',
+    yourName: 'Tu nombre',
+    openPrivateCorner: 'Abrir Rincón Privado',
+    gatheredCircle: 'Círculo Reunido',
+    you: 'Tú',
+    sharedCircleIntention: 'Intención Compartida del Círculo',
+    sharedPrayerPlaceholder: 'Oración compartida para familia o amigos...',
+    saveSharedIntention: 'Guardar Intención Compartida',
+    code: 'Código',
+    moodLabel: 'Ambiente',
   },
   fr: {
     morning: 'Matin',
@@ -341,5 +449,32 @@ export const TRANSLATIONS: Record<AppLang, UIStrings> = {
     webglFallbackTitle: 'Sanctuaire 3D en pause',
     webglFallbackDesc: 'Le contexte graphique a été interrompu sur cet appareil. Touchez ci-dessous pour reprendre.',
     reloadSanctuary: 'Reprendre',
+    // AudioMixer
+    ambientBell: 'Ambiance et Cloche',
+    sanctuaryBell: 'Cloche du Sanctuaire',
+    ringBell: 'Sonner la Cloche',
+    unmute: 'Activer le son',
+    mute: 'Couper le son',
+    organPad: 'Fond d\'Orgue',
+    softRain: 'Pluie Douce',
+    // LiturgySchedulePanel
+    dailyHours: 'Heures Quotidiennes',
+    leave: 'Quitter',
+    step: 'Étape',
+    min: 'min',
+    // PrayerCirclePanel
+    privateSpaceTitle: 'Espace Privé Famille / Amis',
+    privateSpaceDesc: 'Réservez un coin calme pour que la famille ou les amis s\'assoient, s\'agenouillent et prient ensemble dans le silence.',
+    circleNamePlaceholder: 'Nom du cercle (ex: Soirée Familiale)',
+    roomCode: 'Code de salle',
+    yourName: 'Votre nom',
+    openPrivateCorner: 'Ouvrir Coin Privé',
+    gatheredCircle: 'Cercle Réuni',
+    you: 'Vous',
+    sharedCircleIntention: 'Intention Partagée du Cercle',
+    sharedPrayerPlaceholder: 'Prière partagée pour la famille ou les amis...',
+    saveSharedIntention: 'Enregistrer l\'Intention Partagée',
+    code: 'Code',
+    moodLabel: 'Ambiance',
   },
 };
