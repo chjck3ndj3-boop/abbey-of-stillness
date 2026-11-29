@@ -548,6 +548,15 @@ export function ChurchScene({ mood = 'morning', onSelectSeat }: ChurchSceneProps
           <meshStandardMaterial color="#8d6e53" roughness={0.78} />
         </mesh>
       </group>
+      {/* aos_altar_warmth_v1: Tham dan nhe va vang sang am khu ban tho */}
+      <mesh position={[0, 0.02, -5.8]} receiveShadow>
+        <boxGeometry args={[2.2, 0.02, 7.6]} />
+        <meshStandardMaterial color="#6e472b" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 0.03, -9.3]} receiveShadow>
+        <boxGeometry args={[4.4, 0.04, 3.2]} />
+        <meshStandardMaterial color="#b8ad9c" roughness={0.76} />
+      </mesh>
 <group position={[0, 0.45, -9.3]}>
         <mesh position={[0, 0.07, 0]} receiveShadow>
           <boxGeometry args={[2.8, 0.14, 1.22]} />
@@ -611,7 +620,10 @@ export function ChurchScene({ mood = 'morning', onSelectSeat }: ChurchSceneProps
             <cylinderGeometry args={[0.025, 0.07, 0.75, 8]} />
             <meshStandardMaterial color="#b89328" metalness={0.6} roughness={0.35} />
           </mesh>
-          <mesh ref={lampFlameRef} position={[0, 0.12, 0]}>
+                    <mesh position={[0, 0.12, 0]}>
+            <sphereGeometry args={[0.24, 12, 12]} />
+            <meshBasicMaterial color="#ff9e80" transparent opacity={0.22} depthWrite={false} />
+          </mesh>          <mesh ref={lampFlameRef} position={[0, 0.12, 0]}>
             <sphereGeometry args={[0.075, 12, 12]} />
             <meshStandardMaterial color="#ff4d4d" emissive="#e63946" emissiveIntensity={2.1} />
           </mesh>
