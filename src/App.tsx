@@ -99,6 +99,33 @@ export default function App() {
     setCandles(loadActiveCandles());
   }, []);
 
+  const [visitDays, setVisitDays] = useState<number>(1);
+  const [quickBarVisible, setQuickBarVisible] = useState<boolean>(true);
+
+  useEffect(() => {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const raw = localStorage.getItem('aos_visit_streak_v1');
+      if (!raw) {
+        localStorage.setItem('aos_visit_streak_v1', JSON.stringify({ lastDate: today, count: 1 }));
+        setVisitDays(1);
+        return;
+      }
+      const parsed = JSON.parse(raw) as { lastDate?: string; count?: number };
+      const prevCount = typeof parsed.count === 'number' && parsed.count > 0 ? parsed.count : 1;
+      if (parsed.lastDate === today) {
+        setVisitDays(prevCount);
+      } else {
+        const nextCount = prevCount + 1;
+        localStorage.setItem('aos_visit_streak_v1', JSON.stringify({ lastDate: today, count: nextCount }));
+        setVisitDays(nextCount);
+      }
+    } catch {
+      setVisitDays(1);
+    }
+  }, []);
+
+
   useEffect(() => {
     if (circle) {
       const synced = updateCircleMemberPose(pose);
@@ -585,6 +612,50 @@ export default function App() {
         }}
       />
       <InfoContactModal open={infoOpen} lang={lang} onClose={() => setInfoOpen(false)} />
+
+      {!quietMode && quickBarVisible && (
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-black/65 px-3 py-2 text-[11px] text-amber-100 backdrop-blur-md border border-amber-200/15 max-w-[95vw]">
+          <span className="text-amber-300/90 font-medium">
+            {lang === 'vi'
+              ? 'Ng\u00e0y ' + visitDays + ' \u2022 N\u1ebfn \u0111ang ch\u00e1y: ' + candles.length
+              : 'Day ' + visitDays + ' \u2022 Active candles: ' + candles.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const firstFreeSlot = [0, 1, 2, 3, 4, 5].find((s) => !candles.some((c) => c.slotIndex === s)) ?? 0;
+              setAvatarPos([5.7, 0, -4.8]);
+              setPose('kneeling');
+              setSelectedSlot(firstFreeSlot);
+            }}
+            className="rounded-full bg-amber-500/25 px-2.5 py-1 text-amber-200 hover:bg-amber-500/40"
+          >
+            {lang === 'vi' ? 'Th\u1eafp n\u1ebfn 24h' : 'Light 24h Candle'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setChantOpen((v) => !v)}
+            className="rounded-full bg-white/10 px-2.5 py-1 text-white/90 hover:bg-white/20"
+          >
+            {lang === 'vi' ? 'Nghe Th\u00e1nh ca' : 'Sacred Chant'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPrayerBookOpen(true)}
+            className="rounded-full bg-white/10 px-2.5 py-1 text-white/90 hover:bg-white/20"
+          >
+            {lang === 'vi' ? '\u0110\u1ecdc Kinh' : 'Scripture'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setQuickBarVisible(false)}
+            aria-label="Hide bar"
+            className="rounded-full px-1.5 py-0.5 text-white/60 hover:text-white"
+          >
+            x
+          </button>
+        </div>
+      )}
     </div>
   );
 }
