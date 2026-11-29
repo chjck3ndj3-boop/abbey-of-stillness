@@ -209,6 +209,28 @@ export default function App() {
     setCircle(null);
   };
 
+  const dailyReflection = (() => {
+    const viQuotes = [
+      'H\u00e3y d\u1eebng l\u1ea1i m\u1ed9t nh\u1ecbp th\u1edf, \u0111\u1ec3 s\u1ef1 t\u0129nh l\u1eb7ng l\u1eafng \u0111\u1ecdng l\u1ea1i.',
+      'M\u1ed9t ng\u1ecdn n\u1ebfn nh\u1ecf c\u0169ng s\u01b0\u1edfi \u1ea5m c\u1ea3 m\u1ed9t g\u00f3c t\u00e2m h\u1ed3n.',
+      'Bu\u1ed5ng b\u1ecf \u0111i v\u1ed9i v\u00e3, gi\u1eef l\u1ea1i m\u1ed9t l\u1eddi bi\u1ebft \u01a1n cho h\u00f4m nay.',
+      'B\u00ecnh an b\u1eaft \u0111\u1ea7u khi ta b\u00e1t nh\u1ecbp l\u1ea1i v\u1edbi ch\u00ednh m\u00ecnh.',
+      'Gi\u1eefa \u1ed3n \u00e3 th\u01b0\u1eddng nh\u1eadt, \u0111\u00f4i khi ch\u1ec9 c\u1ea7n ng\u1ed3i y\u00ean m\u00e3i.',
+    ];
+    const enQuotes = [
+      'Take a slow breath and let quietness settle within.',
+      'Even a small candle warms a quiet corner of the heart.',
+      'Lay down the rush and hold onto one word of gratitude today.',
+      'Peace begins the moment we return to our own stillness.',
+      'Amidst daily noise, sometimes it is enough simply to sit in peace.',
+    ];
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now.getTime() - startOfYear.getTime()) / 86400000);
+    const list = lang === 'vi' ? viQuotes : enQuotes;
+    return list[Math.abs(dayOfYear) % list.length];
+  })();
+
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-slate-950 select-none font-sans">
       <SceneErrorBoundary
@@ -621,6 +643,7 @@ export default function App() {
               ? 'Ng\u00e0y ' + visitDays + ' \u2022 N\u1ebfn \u0111ang ch\u00e1y: ' + candles.length
               : 'Day ' + visitDays + ' \u2022 Active candles: ' + candles.length}
           </span>
+          <span className="hidden md:inline text-white/75 italic max-w-xs truncate">"{dailyReflection}"</span>
           <button
             type="button"
             onClick={() => {
