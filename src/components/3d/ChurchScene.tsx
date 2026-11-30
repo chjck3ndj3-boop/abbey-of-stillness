@@ -6,6 +6,7 @@ import { LightingMood } from '../../types/game';
 import { PEW_ROWS_Z, SeatTarget, snapToPewSeat } from '../../utils/pewSeats';
 
 interface ChurchSceneProps {
+  onFloorTap?: (x: number, z: number) => void;
   mood?: LightingMood;
   onSelectSeat?: (seat: SeatTarget) => void;
 }
@@ -271,7 +272,8 @@ function SanctuaryRailSide({ xCenter }: { xCenter: number }) {
   );
 }
 
-export function ChurchScene({ mood = 'morning', onSelectSeat }: ChurchSceneProps) {
+export function ChurchScene({
+  onFloorTap, mood = 'morning', onSelectSeat }: ChurchSceneProps) {
   const cfg = MOOD_CONFIG[mood];
   const crossRef = useRef<THREE.Group>(null);
   const lampFlameRef = useRef<THREE.Mesh>(null);
@@ -353,11 +355,11 @@ export function ChurchScene({ mood = 'morning', onSelectSeat }: ChurchSceneProps
         enablePan={false}
       />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -0.5]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -0.5]} receiveShadow onClick={(e) => { e.stopPropagation(); const n = (e as unknown as { nativeEvent?: { touches?: { length: number } } }).nativeEvent; if ((n?.touches?.length ?? 0) >= 2) return; onFloorTap?.(e.point.x, e.point.z); }}>
         <planeGeometry args={[15.5, 26]} />
         <meshStandardMaterial color="#7d5236" roughness={0.68} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -0.5]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -0.5]} receiveShadow onClick={(e) => { e.stopPropagation(); const n = (e as unknown as { nativeEvent?: { touches?: { length: number } } }).nativeEvent; if ((n?.touches?.length ?? 0) >= 2) return; onFloorTap?.(e.point.x, e.point.z); }}>
         <planeGeometry args={[1.6, 21]} />
         <meshStandardMaterial color="#6e1f26" roughness={0.85} />
       </mesh>
@@ -503,7 +505,7 @@ export function ChurchScene({ mood = 'morning', onSelectSeat }: ChurchSceneProps
         <boxGeometry args={[9.8, 0.45, 5.1]} />
         <meshStandardMaterial color="#dfd6c7" roughness={0.68} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.455, -9.6]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.455, -9.6]} receiveShadow onClick={(e) => { e.stopPropagation(); const n = (e as unknown as { nativeEvent?: { touches?: { length: number } } }).nativeEvent; if ((n?.touches?.length ?? 0) >= 2) return; onFloorTap?.(e.point.x, e.point.z); }}>
         <planeGeometry args={[4.4, 4.2]} />
         <meshStandardMaterial color="#6e1f26" roughness={0.85} />
       </mesh>

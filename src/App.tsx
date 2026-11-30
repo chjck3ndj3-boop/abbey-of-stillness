@@ -15,7 +15,6 @@ import { CandleStand } from './components/3d/CandleStand';
 import { ConfessionalBooth } from './components/3d/ConfessionalBooth';
 import { AudioMixer } from './components/ui/AudioMixer';
 import { LiturgySchedulePanel } from './components/ui/LiturgySchedulePanel';
-import { TouchPad } from './components/ui/TouchPad';
 import { PrayerBookModal } from './components/ui/PrayerBookModal';
 import { ChantPlayerPanel } from './components/ui/ChantPlayerPanel';
 import { VoicePrayerFrame } from './components/ui/VoicePrayerFrame';
@@ -197,6 +196,14 @@ export default function App() {
   const [walkTarget, setWalkTarget] = useState<[number, number, number] | null>(null);
   const [pendingAction, setPendingAction] = useState<'candle' | 'confessional' | null>(null);
 
+    const moveToFloorPoint = (worldX: number, worldZ: number) => {
+    const [clampedX, clampedZ] = stepWithCollision(avatarPos[0], avatarPos[2], worldX - avatarPos[0], worldZ - avatarPos[2]);
+    const dist = Math.hypot(clampedX - avatarPos[0], clampedZ - avatarPos[2]);
+    if (dist <= 0.12) return;
+    setPendingAction(null);
+    setPose('walking');
+    setWalkTarget([clampedX, 0, clampedZ]);
+  };
   const startWalkToAction = (action: 'candle' | 'confessional', target: [number, number, number]) => {
     const dist = Math.hypot(target[0] - avatarPos[0], target[2] - avatarPos[2]);
     const walkHintMap: Record<AppLang, { candle: string; confessional: string }> = {
@@ -351,7 +358,7 @@ export default function App() {
         onRetry={() => setCameraKey((k) => k + 1)}
       >
         <Canvas key={cameraKey} shadows dpr={[1, 2]} camera={{ position: DEFAULT_CAMERA_POS, fov: 52 }}>
-          <ChurchScene mood={mood} onSelectSeat={handleSelectSeat} />
+          <ChurchScene onFloorTap={moveToFloorPoint} mood={mood} onSelectSeat={handleSelectSeat} />
           <PlayerAvatar pose={pose} position={avatarPos} onPositionChange={setAvatarPos}  walkTarget={walkTarget} onArriveTarget={handleArriveWalkTarget}/>
           <CandleStand
             candles={candles}
@@ -526,8 +533,7 @@ export default function App() {
           </div>
 
           <div className="absolute bottom-24 left-3 z-10 sm:hidden">
-            <TouchPad onMove={handleTouchMove} />
-          </div>
+</div>
 
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 w-[96%] max-w-3xl">
             <div className="whitespace-nowrap touch-manipulation hidden sm:block rounded-full bg-black/50 px-3 py-1 text-[11px] text-white/75 backdrop-blur-sm">
