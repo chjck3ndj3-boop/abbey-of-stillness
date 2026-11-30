@@ -57,3 +57,17 @@ export const LITURGY_SESSIONS: LiturgySession[] = [
     ],
   },
 ];
+
+const STAGE_LOCALIZED_MAP: Record<string, { vi: string; es: string; fr: string }> = {
+  'Opening Invocation': { vi: 'Lời mở đầu', es: 'Invocación inicial', fr: 'Invocation d’ouverture' },
+  'Psalm & Stillness': { vi: 'Thánh vịnh & Tĩnh lặng', es: 'Salmo y Quietud', fr: 'Psaume et Silence' },
+  'Short Reading': { vi: 'Đọc Lời ngắn', es: 'Lectura breve', fr: 'Lecture brève' },
+  'Closing Blessing': { vi: 'Phép lành kết thúc', es: 'Bendición final', fr: 'Bénédiction finale' },
+  'Evening Examen': { vi: 'Xét mình buổi chiều', es: 'Examen de la tarde', fr: 'Examen du soir' },
+  'Night Compline': { vi: 'Kinh Hoàn niệm', es: 'Completas nocturnas', fr: 'Complies de la nuit' },
+};
+
+export function localizeLiturgyStage(title: string, lang: 'vi' | 'en' | 'es' | 'fr' = 'en'): string {
+  if (lang === 'en') return title;
+  return STAGE_LOCALIZED_MAP[title]?.[lang] ?? title;
+}

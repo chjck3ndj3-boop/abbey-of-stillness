@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LiturgySession } from '../../types/game';
 import { LITURGY_SESSIONS } from '../../services/liturgyService';
+import { localizeLiturgyStage } from '../../services/liturgyService';
 import { TRANSLATIONS, AppLang } from '../../i18n/translations';
 
 interface LiturgySchedulePanelProps {
@@ -52,7 +53,7 @@ export function LiturgySchedulePanel({
           <div className="text-amber-300 font-medium">{activeSession.title}</div>
           <div className="text-white/75 text-[11px]">
             {t.step} {stageIndex + 1}/{activeSession.stages.length}:{' '}
-            <span className="text-white font-medium">{activeSession.stages[stageIndex]}</span>
+            <span className="text-white font-medium">{localizeLiturgyStage(activeSession.stages[stageIndex], lang)}</span>
           </div>
           <div className="flex gap-1 pt-1">
             {activeSession.stages.map((_, idx) => (
