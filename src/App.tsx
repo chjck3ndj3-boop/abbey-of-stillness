@@ -383,14 +383,14 @@ export default function App() {
           <button
           type="button"
           onClick={() => setInfoOpen(true)}
-          className="touch-manipulation rounded-full bg-black/60 px-3 py-1.5 text-xs text-amber-200 backdrop-blur-md hover:bg-black/80"
+          className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-black/60 px-3 py-1.5 text-xs text-amber-200 backdrop-blur-md hover:bg-black/80"
         >
           Info
         </button>
         <button
             type="button"
             onClick={handleResetView}
-            className="touch-manipulation rounded-full bg-black/60 px-3 py-1.5 text-xs text-white/90 backdrop-blur-md hover:bg-black/80"
+            className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-black/60 px-3 py-1.5 text-xs text-white/90 backdrop-blur-md hover:bg-black/80"
           >
             {t.resetView}
           </button>
@@ -402,7 +402,7 @@ export default function App() {
             setQuietMode((v) => !v);
             setMobileDrawer(null);
           }}
-          className="touch-manipulation rounded-full bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur-md hover:bg-black/80"
+          className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur-md hover:bg-black/80"
         >
           {quietMode ? t.showControls : t.quietMode}
         </button>
@@ -530,7 +530,7 @@ export default function App() {
           </div>
 
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 w-[96%] max-w-3xl">
-            <div className="hidden sm:block rounded-full bg-black/50 px-3 py-1 text-[11px] text-white/75 backdrop-blur-sm">
+            <div className="whitespace-nowrap touch-manipulation hidden sm:block rounded-full bg-black/50 px-3 py-1 text-[11px] text-white/75 backdrop-blur-sm">
               {statusHint}
             </div>
             <div className="flex flex-wrap justify-center gap-1.5 w-full rounded-2xl bg-black/65 px-2.5 py-2 text-xs text-white backdrop-blur-md">
@@ -761,7 +761,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleStandUpQuick}
-              className="touch-manipulation rounded-full bg-emerald-500/25 px-2.5 py-1 text-emerald-200 hover:bg-emerald-500/40"
+              className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-emerald-500/25 px-2.5 py-1 text-emerald-200 hover:bg-emerald-500/40"
             >
               {lang === 'vi'
                 ? 'Đứng dậy'
@@ -775,28 +775,28 @@ export default function App() {
           <button
             type="button"
             onClick={() => startWalkToAction('candle', [5.7, 0, -4.8])}
-            className="touch-manipulation rounded-full bg-amber-500/25 px-2.5 py-1 text-amber-200 hover:bg-amber-500/40"
+            className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-amber-500/25 px-2.5 py-1 text-amber-200 hover:bg-amber-500/40"
           >
             {lang === 'vi' ? 'Th\u1eafp n\u1ebfn' : 'Light Candle'}
           </button>
           <button
             type="button"
             onClick={() => startWalkToAction('confessional', [-5.35, 0, 3.8])}
-            className="touch-manipulation rounded-full bg-rose-500/25 px-2.5 py-1 text-rose-200 hover:bg-rose-500/40"
+            className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-rose-500/25 px-2.5 py-1 text-rose-200 hover:bg-rose-500/40"
           >
             {lang === 'vi' ? 'X\u00e1m h\u1ed1i' : 'Confession'}
           </button>
           <button
             type="button"
             onClick={() => setChantOpen((v) => !v)}
-            className="touch-manipulation rounded-full bg-white/10 px-2.5 py-1 text-white/90 hover:bg-white/20"
+            className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-white/10 px-2.5 py-1 text-white/90 hover:bg-white/20"
           >
             {lang === 'vi' ? 'Nghe Th\u00e1nh ca' : 'Sacred Chant'}
           </button>
           <button
             type="button"
             onClick={() => setPrayerBookOpen(true)}
-            className="touch-manipulation rounded-full bg-white/10 px-2.5 py-1 text-white/90 hover:bg-white/20"
+            className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full bg-white/10 px-2.5 py-1 text-white/90 hover:bg-white/20"
           >
             {lang === 'vi' ? '\u0110\u1ecdc Kinh' : 'Scripture'}
           </button>
@@ -804,7 +804,7 @@ export default function App() {
             type="button"
             onClick={() => setQuickBarVisible(false)}
             aria-label="Hide bar"
-            className="touch-manipulation rounded-full px-1.5 py-0.5 text-white/60 hover:text-white"
+            className="whitespace-nowrap touch-manipulation touch-manipulation rounded-full px-1.5 py-0.5 text-white/60 hover:text-white"
           >
             x
           </button>
