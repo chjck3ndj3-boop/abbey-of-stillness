@@ -196,7 +196,41 @@ export default function App() {
   const [walkTarget, setWalkTarget] = useState<[number, number, number] | null>(null);
   const [pendingAction, setPendingAction] = useState<'candle' | 'confessional' | null>(null);
 
-    const moveToFloorPoint = (worldX: number, worldZ: number) => {
+      const wasMultiTouchRef = useRef(false);
+  const resetMultiTouchTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onTouchStart = (ev: TouchEvent) => {
+      if (ev.touches.length >= 2) {
+        wasMultiTouchRef.current = true;
+        setWalkTarget(null);
+        setPendingAction(null);
+        if (resetMultiTouchTimerRef.current) {
+          window.clearTimeout(resetMultiTouchTimerRef.current);
+          resetMultiTouchTimerRef.current = null;
+        }
+      }
+    };
+    const onTouchEnd = (ev: TouchEvent) => {
+      if (wasMultiTouchRef.current && ev.touches.length === 0) {
+        if (resetMultiTouchTimerRef.current) window.clearTimeout(resetMultiTouchTimerRef.current);
+        resetMultiTouchTimerRef.current = window.setTimeout(() => {
+          wasMultiTouchRef.current = false;
+        }, 220);
+      }
+    };
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+      if (resetMultiTouchTimerRef.current) window.clearTimeout(resetMultiTouchTimerRef.current);
+    };
+  }, []);
+  const moveToFloorPoint = (worldX: number, worldZ: number) => {
+    if (wasMultiTouchRef.current) return;
     const [clampedX, clampedZ] = stepWithCollision(avatarPos[0], avatarPos[2], worldX - avatarPos[0], worldZ - avatarPos[2]);
     const dist = Math.hypot(clampedX - avatarPos[0], clampedZ - avatarPos[2]);
     if (dist <= 0.12) return;
